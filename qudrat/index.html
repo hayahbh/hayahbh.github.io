@@ -254,6 +254,14 @@ a{color:var(--quant)}
 .yt{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:16px;overflow:hidden;background:#000}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vin{flex:1;min-width:200px;font:inherit;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:9px 14px;direction:ltr;text-align:left}
+.lecwrap{display:grid;gap:16px}
+.lcol,.rcol{display:grid;gap:14px;align-content:start;min-width:0}
+@media (min-width:1000px){.app{max-width:1220px}.lecwrap{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.lcol{position:sticky;top:84px}.rcol .pad{height:380px}}
+.screen{user-select:none;-webkit-user-select:none}
+button,a,.opt,.fopt{touch-action:manipulation}
+.tex{font-size:14px;color:var(--ink);background:var(--hi-soft);border-radius:10px;padding:4px 10px;justify-self:start}
+.fex2{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 16px;font-size:clamp(15px,2.2vw,18px);color:var(--hi);max-width:40ch}
+@media (pointer:coarse){.chip{min-height:34px;padding:5px 13px}.go{min-height:32px;display:inline-flex;align-items:center}.mdots button{width:38px;height:38px}.btn{min-height:44px}.tasks input{width:24px;height:24px}}
 /* toast + confetti */
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:60;animation:toast 2.4s var(--ease) forwards;white-space:nowrap}
 .toast.big{background:var(--hi);color:var(--hi-ink)}
@@ -431,6 +439,96 @@ const T=[
  ['اختاري المفردة المختلفة: ذهب، فضة، نحاس، خشب',['خشب','ذهب','فضة','نحاس'],'الباقي معادن.'],
  ['اختاري المفردة المختلفة: أسد، نمر، فهد، غزال',['غزال','أسد','نمر','فهد'],'الباقي حيوانات مفترسة.']]}
 ];
+/* ===================== محتوى إضافي ===================== */
+PASS.push(`لم تعد قوة الدول تُقاس بجيوشها واقتصادها فحسب، بل صار لما يُعرف بـ"القوة الناعمة" دور متزايد. وتعني قدرة الدولة على التأثير في غيرها عبر الجاذبية لا الإكراه، من خلال ثقافتها وتعليمها وإعلامها ومبادراتها الإنسانية. ومن أبرز أدواتها التبادل الطلابي واستضافة الفعاليات العالمية، إذ تبني صورة إيجابية تبقى في أذهان الشعوب زمنًا طويلًا.`,
+`يظن كثيرون أن سرعة القراءة تأتي على حساب الفهم، غير أن الدراسات تشير إلى أن القارئ المتمرّس يقرأ بسرعة أكبر لأنه يلتقط الكلمات في مجموعات بدل قراءتها كلمة كلمة. ومع ذلك، تبقى النصوص العلمية المعقدة بحاجة إلى قراءة متأنية، فالسرعة مهارة تُستخدم في موضعها لا قاعدة لكل نص.`);
+const EXTRA={
+q1:[['`30% من 70` = ؟',['21','24','10','7'],'`0.3 × 70 = 21`. أو: 10% = 7، فـ 30% = 21.'],
+ ['زاد راتب من 5000 إلى 6000. نسبة الزيادة؟',['20%','`16.7%`','10%','25%'],'التغير 1000 ÷ الأصل 5000 = 20%.'],
+ ['`2/5` كم نسبة مئوية؟',['40%','25%','20%','52%'],'`2/5 = 4/10 = 40%`.'],
+ ['`1/3 ÷ 1/6` = ؟',['2','`1/18`','`1/2`','3'],'القسمة = الضرب في المقلوب: `1/3 × 6 = 2`.'],
+ ['سعر قطعة 400 ريال وعليها خصم 15%. كم تدفعين؟',['340','385','60','360'],'الخصم `0.15 × 400 = 60`، فتدفعين 340.'],
+ ['`75% من 40` + `25% من 40` = ؟',['40','30','10','100'],'المجموع 100% من 40 = 40، بدون حساب.']],
+q2:[['النسبة بين البنين والبنات `4:3` وعدد البنات 18. كم عدد البنين؟',['24','13.5','21','32'],'الجزء `18 ÷ 3 = 6`، فالبنين `4 × 6 = 24`.'],
+ ['5 آلات تنتج 100 قطعة في الساعة. كم تنتج 8 آلات؟',['160','62.5','180','140'],'طردية: الآلة 20 قطعة، فـ `8 × 20 = 160`.'],
+ ['يمشي 3 كم في 12 دقيقة. كم يمشي في ساعة؟',['15 كم','36 كم','12 كم','20 كم'],'الساعة = 5 أضعاف 12 دقيقة، فـ `3 × 5 = 15`.'],
+ ['إذا `س:ص = 2:5` و `س = 14`، فإن ص = ؟',['35','5.6','28','70'],'الجزء `14 ÷ 2 = 7`، فـ `ص = 5 × 7 = 35`.'],
+ ['أكل يكفي 6 أشخاص 10 أيام. إذا صاروا 4 أشخاص، كم يوم يكفي؟',['15','`6.7`','12','20'],'عكسية: `6 × 10 = 4 × أ`، فـ `أ = 15`.'],
+ ['خليط عصير وماء بنسبة `1:4`. كم لتر عصير في 15 لتر خليط؟',['3','3.75','4','12'],'الأجزاء 5، والجزء `15 ÷ 5 = 3`.']],
+q3:[['`3(س − 2) = 15`، كم س؟',['7','3','17','9'],'`س − 2 = 5`، فـ `س = 7`.'],
+ ['`2⁰ + 2¹ + 2²` = ؟',['7','6','8','3'],'`1 + 2 + 4 = 7`. وتذكري: أي عدد أس صفر = 1.'],
+ ['إذا `س/4 = 9`، فإن س = ؟',['36','2.25','13','5'],'`س = 9 × 4 = 36`.'],
+ ['قيمة `(2س)²` عندما `س = 3`؟',['36','18','12','6'],'`(2 × 3)² = 6² = 36`.'],
+ ['`(س + 2)(س − 2)` = ؟',['`س² − 4`','`س² + 4`','`س² − 4س − 4`','`س² + 4س − 4`'],'فرق مربعين مباشرة.'],
+ ['إذا `2ص − 3 = ص + 4`، فإن ص = ؟',['7','1','−7','3'],'انقلي: `2ص − ص = 4 + 3`، فـ `ص = 7`.']],
+q4:[['زاوية مستقيمة قُسمت لزاويتين، إحداهما 115°. الأخرى؟',['65°','245°','75°','115°'],'الزاوية المستقيمة 180°، فـ `180 − 115 = 65`.'],
+ ['مكعب طول ضلعه 3. حجمه؟',['27','9','54','18'],'الحجم = الضلع³ = `3³ = 27`.'],
+ ['مستطيل مساحته 48 وطوله 8. محيطه؟',['28','14','48','56'],'العرض `48 ÷ 8 = 6`، والمحيط `2 × (8 + 6) = 28`.'],
+ ['مثلث متطابق الأضلاع محيطه 27. طول ضلعه؟',['9','13.5','3','27'],'`27 ÷ 3 = 9`.'],
+ ['مثلث قائم ومتساوي الساقين. كم كل زاوية من الزاويتين الباقيتين؟',['45°','60°','90°','30°'],'`(180 − 90) ÷ 2 = 45`.'],
+ ['دائرة محيطها 44 (ط = `22/7`). نصف قطرها؟',['7','14','22','3.5'],'`2 × 22/7 × نق = 44`، فـ `نق = 7`.']],
+q5:[['متوسط 10 و 20 و س يساوي 20. كم س؟',['30','20','25','60'],'المجموع `3 × 20 = 60`، فـ `س = 60 − 30 = 30`.'],
+ ['صندوق فيه الأرقام من 1 إلى 10. احتمال سحب رقم أكبر من 7؟',['`3/10`','`7/10`','`1/10`','`3/7`'],'الأرقام 8 و 9 و 10 = 3 من 10.'],
+ ['وسيط القيم 2، 8، 4، 6؟',['5','4','6','20'],'بعد الترتيب 2، 4، 6، 8. العدد زوجي، فالوسيط متوسط اللي بالنص: `(4 + 6) ÷ 2 = 5`.'],
+ ['رمينا عملة مرتين. احتمال ظهور الصورة في المرتين؟',['`1/4`','`1/2`','`1/3`','`3/4`'],'`1/2 × 1/2 = 1/4`.'],
+ ['درجات 5 طالبات: 70، 80، 90، 60، 100. المتوسط؟',['80','90','75','85'],'المجموع 400 ÷ 5 = 80.'],
+ ['بكم طريقة نختار رئيسة ونائبة من 4 أشخاص؟',['12','6','16','8'],'الرئيسة 4 خيارات، والنائبة 3: `4 × 3 = 12`.']],
+q6:[['الأولى: `0.5` — الثانية: `5/10`',CMP,'`5/10 = 0.5`.',2],
+ ['الأولى: `25% من 80` — الثانية: `80% من 20`',CMP,'`20` مقابل `16`.',0],
+ ['`س < 0` — الأولى: `س²` — الثانية: `س³`',CMP,'السالب تربيعه موجب، وتكعيبه يبقى سالب.',0],
+ ['الأولى: عدد أضلاع الشكل السداسي — الثانية: عدد أحرف المكعب',CMP,'6 مقابل 12.',1],
+ ['س عدد صحيح — الأولى: `2س` — الثانية: `س + س`',CMP,'نفس الشي دائمًا.',2],
+ ['الأولى: `1/3` — الثانية: `0.33`',CMP,'`1/3 = 0.333...` أكبر من `0.33` بشوي.',0]],
+q7:[['قطار يقطع 300 كم في 4 ساعات. سرعته؟',['75 كم/س','1200 كم/س','80 كم/س','70 كم/س'],'`300 ÷ 4 = 75`.'],
+ ['أب عمره 40 وابنه 10. بعد كم سنة يصير عمر الأب ضعف عمر ابنه؟',['20','10','15','30'],'`40 + س = 2(10 + س)`، فـ `س = 20`.'],
+ ['معك 100 ريال. صرفتي ربعها، وبعدها نص الباقي. كم بقي؟',['37.5','25','50','12.5'],'`100 → 75 → 37.5`.'],
+ ['محمد أسرع من خالد، وخالد أسرع من سعد. مين الأبطأ؟',['سعد','خالد','محمد','ما نقدر نحدد'],'رتبيهم: محمد ثم خالد ثم سعد.'],
+ ['عاملة تخلص عمل في 6 ساعات. كم تخلص منه في ساعتين؟',['`1/3`','`1/2`','`1/6`','`2/3`'],'كل ساعة `1/6`، فساعتين `2/6 = 1/3`.'],
+ ['اشترت كتاب بـ 80 وباعته بـ 100. نسبة الربح؟',['25%','20%','80%','125%'],'الربح 20 ÷ سعر الشراء 80 = 25%.']],
+v1:[['كاتب : قلم',['رسام : فرشاة','طبيب : مريض','نجار : خشب','مزارع : حقل'],'شخص وأداته اللي يشتغل فيها. الخشب مادة مو أداة.'],
+ ['ماء : عطش',['طعام : جوع','نوم : ليل','دواء : صيدلية','ملح : بحر'],'الشيء وما يزيله.'],
+ ['ثانية : دقيقة',['يوم : أسبوع','ساعة : ثانية','صباح : مساء','تقويم : شهر'],'وحدة صغيرة جزء من وحدة أكبر، بنفس الترتيب.'],
+ ['أسد : زئير',['حصان : صهيل','قط : ذيل','كلب : حراسة','طائر : عش'],'حيوان وصوته.'],
+ ['صحراء : رمل',['بحر : ماء','جبل : قمة','غابة : أسد','نهر : جسر'],'المكان وأكثر شي يتكون منه.'],
+ ['سفير : سفارة',['وزير : وزارة','طالب : معلم','قاضٍ : حكم','رسالة : بريد'],'المسؤول ومقر عمله اللي مشتق من اسمه.']],
+v2:[['العلم في الصغر ... على الحجر.',['كالنقش','كالرسم','كالماء','كالضوء'],'مثل مشهور.'],
+ ['لم يكتفِ بالنجاح، ... سعى إلى التفوق.',['بل','لأن','حتى','إذا'],'"لم يكتفِ... بل" أسلوب إضراب.'],
+ ['الصبر مفتاح ...',['الفرج','الحزن','الغضب','الكسل'],'مثل مشهور.'],
+ ['كان الاجتماع ...، فلم يتفق الطرفان على شيء.',['عقيمًا','مثمرًا','ناجحًا','ودّيًا'],'عدم الاتفاق يعني اجتماع بلا نتيجة.'],
+ ['يحرص الدبلوماسي على ... كلماته، لأن لكل كلمة ...',['انتقاء – وزنًا','إطالة – سببًا','تكرار – معنى','إخفاء – صوتًا'],'يختار كلماته بعناية لأن لها أثر.'],
+ ['مع ... الأسعار، ... الإقبال على الشراء.',['ارتفاع – قلّ','ارتفاع – زاد','انخفاض – قلّ','ثبات – انعدم'],'الغلاء يقلل الشراء.']],
+v3:[['النظافة من الإيمان، لذلك يحرص المسلم على إهمال نظافته.',['إهمال','النظافة','الإيمان','يحرص'],'الصح "العناية بنظافته".'],
+ ['الشمس تشرق من الغرب كل صباح.',['الغرب','الشمس','تشرق','صباح'],'تشرق من الشرق.'],
+ ['كثرة القراءة تُضعف الحصيلة اللغوية للطالب.',['تُضعف','كثرة','الحصيلة','الطالب'],'القراءة تثري الحصيلة.'],
+ ['انقطعت الكهرباء فأضاءت الغرفة بالكامل.',['أضاءت','انقطعت','الكهرباء','الغرفة'],'الصح "أظلمت".'],
+ ['الصديق الوفي يقف معك في الرخاء والشدة، لكنه يتخلى عنك عند الحاجة.',['يتخلى','الوفي','الشدة','الحاجة'],'الوفي يقف معك.'],
+ ['تسعى الدول إلى حل النزاعات بالحوار لتأجيج السلام.',['تأجيج','تسعى','النزاعات','الحوار'],'الصح "تعزيز". التأجيج للنار والفتن.']],
+v4:[['المقصود بالقوة الناعمة في النص:',['التأثير عبر الجاذبية لا الإكراه','القوة العسكرية','العقوبات الاقتصادية','التحالفات العسكرية'],'مكتوب نصًا في الجملة الثانية.',0,2],
+ ['من أدوات القوة الناعمة المذكورة:',['التبادل الطلابي','زيادة الجيوش','فرض الضرائب','إغلاق الحدود'],'مذكور في آخر النص.',0,2],
+ ['معنى "الإكراه":',['الإجبار','الإقناع','الكراهية','الإهمال'],'الإكراه = الإجبار، وعكسه الجاذبية في النص.',0,2],
+ ['يرى الكاتب أن سرعة القراءة:',['مهارة تناسب بعض النصوص دون غيرها','تضر بالفهم دائمًا','تصلح لكل النصوص','لا فائدة منها'],'"مهارة تُستخدم في موضعها لا قاعدة لكل نص".',0,3],
+ ['سبب سرعة القارئ المتمرّس:',['يلتقط الكلمات في مجموعات','يتجاهل الكلمات الصعبة','يقرأ النصوص القصيرة فقط','يحفظ النصوص مسبقًا'],'مكتوب نصًا.',0,3],
+ ['"متأنية" قريبة في المعنى من:',['متمهّلة','سريعة','مختصرة','جهرية'],'التأني = التمهّل.',0,3]],
+v5:[['اختاري المفردة المختلفة: جبل، هضبة، وادٍ، سحابة',['سحابة','جبل','هضبة','وادٍ'],'الباقي تضاريس أرضية.'],
+ ['اختاري المفردة المختلفة: مسطرة، فرجار، منقلة، ممحاة',['ممحاة','مسطرة','فرجار','منقلة'],'الباقي أدوات قياس ورسم هندسي.'],
+ ['اختاري المفردة المختلفة: الأحد، الثلاثاء، الخميس، يناير',['يناير','الأحد','الثلاثاء','الخميس'],'يناير شهر والباقي أيام.'],
+ ['اختاري المفردة المختلفة: شجاعة، كرم، صدق، بخل',['بخل','شجاعة','كرم','صدق'],'البخل صفة سيئة والباقي صفات حسنة.'],
+ ['اختاري المفردة المختلفة: الأمم المتحدة، الجامعة العربية، مجلس التعاون، الفيفا',['الفيفا','الأمم المتحدة','الجامعة العربية','مجلس التعاون'],'الفيفا منظمة رياضية، والباقي منظمات سياسية بين الدول.'],
+ ['اختاري المفردة المختلفة: مثلث، مربع، خماسي، مخروط',['مخروط','مثلث','مربع','خماسي'],'المخروط مجسم والباقي أشكال مستوية.']]};
+const TEX={
+q1:['`25% من 36` = ربع 36 = 9','`8% من 50` = `50% من 8` = 4','من 50 إلى 60: `10 ÷ 50 = 20%`','زيادة 20% ثم نقص 20% = نقص 4%','`5/8` و `3/5`: `25` مقابل `24`، فالأول أكبر'],
+q2:['`2:3` ومجموعها 25: الجزء 5، فالعددان 10 و 15','3 عمال × 8 أيام = 24، فـ 6 عمال يحتاجون 4 أيام','`3 سم × 100000 = 300000 سم = 3 كم`','`س/ص = 1/2` و `ص/ع = 2/5`، إذن `س/ع = 1/5`','ساعتين و 3 ساعات: `1/2 + 1/3 = 5/6`، فالوقت `6/5` ساعة'],
+q3:['`3س − 4 = 11`: جربي الخيار 5: `15 − 4 = 11` ✓','`(س + 1)² = س² + 2س + 1`','`س + ص = 9` و `س − ص = 3`: الجمع يعطي `2س = 12`','`5³ × 5² = 5⁵`','`√30` بين 5 و 6، وأقرب لـ 5.5'],
+q4:['مستطيل 15 و 20: `3-4-5` × 5، فالقطر 25','زوايا الثماني: `6 × 180 = 1080`','نق = 14: المساحة `22/7 × 196 = 616`','محيط مربع 20: الضلع 5، والمساحة 25','قاعدة 8 وارتفاع 5: المساحة 20'],
+q5:['متوسط 3 أعداد 10 وأضفنا 18: `(30 + 18) ÷ 4 = 12`','وسيط 9، 2، 7: بعد الترتيب 2، 7، 9 فالوسيط 7','مدى 3، 15، 8: `15 − 3 = 12`','احتمال عدد أكبر من 4 في النرد: `2/6 = 1/3`','ترتيب 4 كتب: `4! = 24`'],
+q6:['كل مقارنة تختارين لها من نفس الأربع خيارات','`س > 0`: الأولى `1/س` والثانية `س`. جربي 2 ثم ½: الجواب غير كافية','`7 × 49` مقابل `7² × 7`: الاثنين `7³`، فهي متساوية','`15 × 3` مقابل `3 × 16`: بدون حساب، الثانية أكبر'],
+q7:['سرعة 60 لمدة ساعة ونص: `60 × 1.5 = 90 كم`','ذهاب بسرعة 30 وإياب بسرعة 60 لمسافة 60: الزمن `2 + 1 = 3`، فالمتوسط `120 ÷ 3 = 40`','عمر الأم ثلاثة أضعاف بنتها والمجموع 48: `س + 3س = 48`، فالبنت 12','5 أعداد متتالية مجموعها 35: اللي بالنص 7','بعد خصم 10% صار 90: الأصل `90 ÷ 0.9 = 100`'],
+v1:['منشار : خشب ← الجملة: "المنشار يقطع الخشب"','عجلة : سيارة (جزء من كل) غير سيارة : عجلة','ضد: نور : ظلام. سبب ونتيجة: مطر : سيول','"الكتاب في المكتبة" تنطبق على كثير. خليها أدق: "مكان حفظ الكتب"'],
+v2:['"... الجو، فخرجنا للتنزه": اعتدال، لأن السياق إيجابي','"رغم ...، نجح" يحتاج عكس النجاح: "صعوبة"','الفراغ الثاني أسهل؟ ابدئي فيه وشيلي الخيارات اللي ما تناسبه','"خير الكلام ما قلّ ودلّ" من الأمثال المشهورة'],
+v3:['"الماء يغلي عند تجميده": الخطأ "تجميده"','"الكسل طريق التفوق": الكلام عن التفوق، والكسل يعاكسه','أضداد تتكرر: يرفع/يخفض، يبني/يهدم، الربيع/الخريف','"يتعافى المريض بإهمال العلاج": بدّلي إهمال بالتزام ✓'],
+v4:['سؤال "ما الفكرة الرئيسة؟" اقريه أول، وبعدها النص','أول جملة غالبًا فيها الفكرة، وآخر جملة فيها الخلاصة','خيار صحيح في الواقع لكنه مو مذكور في النص = غلط','"سيحل محل البشر كليًا" مبالغة، وغالبًا خطأ'],
+v5:['أحمر، أزرق، أصفر، أخضر: الأخضر مو لون أساسي','نسر، صقر، بطريق، حمام: البطريق ما يطير','القاهرة، دمشق، بغداد، دبي: دبي مو عاصمة']};
+T.forEach(t=>{if(EXTRA[t.id])t.q.push(...EXTRA[t.id]);t.te=TEX[t.id]||[]});
 const TM={};T.forEach(t=>TM[t.id]=t);
 const QS={};T.forEach(t=>t.q.forEach((x,i)=>{QS[t.id+'-'+i]={id:t.id+'-'+i,t:t.id,s:t.s,q:x[0],o:x[1],e:x[2],a:x[3]??0,p:x[4],fx:!!t.fx}}));
 
@@ -504,7 +602,7 @@ function markDay(){const t=today();if(!S.days.includes(t))S.days.push(t)}
 function streak(){let n=0;const d=new Date();if(!S.days.includes(ymd(d)))d.setDate(d.getDate()-1);while(S.days.includes(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 function addXP(n,why){const l0=level().i;S.xp+=n;markDay();renderXP();if(why)toast('+'+ar(n)+' نقطة، '+why);
   const l=level();if(l.i>l0)setTimeout(()=>{toast('🎉 وصلتي مستوى: '+l.n,true);burst(innerWidth/2,innerHeight/3,46)},900)}
-function renderXP(){const l=level(),st=streak();document.getElementById('xpchip').innerHTML=`${st?'🔥 '+ar(st)+'، ':''}${ar(S.xp)} نقطة<span class="lv">، ${l.n}</span>`}
+function renderXP(){const l=level(),st=streak();document.getElementById('xpchip').innerHTML=`${st?'🔥 '+st+' يوم · ':''}${S.xp} نقطة<span class="lv"> · ${l.n}</span>`}
 function toast(t,big){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast'+(big?' big':'');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)}
 function burst(x,y,n){if(RM)return;const cols=['var(--hi)','var(--quant)','var(--verbal)','var(--good)','var(--bad)'];
   for(let i=0;i<(n||18);i++){const e=document.createElement('i');e.className='cf';const a=Math.random()*Math.PI*2,r=60+Math.random()*140;
@@ -601,7 +699,7 @@ function vLesson(t){const b=S.best[t.id];
   <h1>${t.n}</h1>
   <div class="row"><button class="btn hi" id="lec">📖 افتحي السلايدات${S.watched[t.id]?' ✓':''}</button><button class="btn" id="qz">ابدئي الكويز</button><button class="btn ghost" id="cd">الكاردز</button><a class="btn ghost" href="${ytUrl(t.id)}" target="_blank" rel="noopener">فيديوهات إضافية في يوتيوب ↗</a></div>
   ${vidHTML(t.id)}
-  <section class="panel"><h2 style="margin-bottom:6px">الحيل</h2>${t.tr.map((x,i)=>`<div class="trick"><span class="bub ${t.s} f" style="width:28px;height:28px;font-size:12px">${ar(i+1)}</span><p>${fm(x)}</p></div>`).join('')}</section>
+  <section class="panel"><h2 style="margin-bottom:6px">الحيل</h2>${t.tr.map((x,i)=>`<div class="trick"><span class="bub ${t.s} f" style="width:28px;height:28px;font-size:12px">${ar(i+1)}</span><div class="grid" style="gap:4px;min-width:0"><p>${fm(x)}</p>${t.te[i]?`<p class="tex">✏️ ${fm(t.te[i])}</p>`:''}</div></div>`).join('')}</section>
   <section class="example"><h3>✏️ مثال محلول</h3><p style="margin-top:6px;font-weight:600">${fm(t.ex[0])}</p><p style="margin-top:6px">${fm(t.ex[1])}</p></section></div>`;
   V.querySelector('#back').onclick=()=>{sub=null;vLearn()};
   bindVid();V.querySelector('#lec').onclick=()=>go('lecture:'+t.id);
@@ -806,20 +904,20 @@ function vCert(){if(!certOK()){location.hash='#learn';return}const best=Math.max
 let LT=null,LV2=null;
 const plain=s=>s.replace(/`/g,'');
 function lecFrames(t){const f=[{k:'intro',h:'محاضرة، '+(t.s==='q'?'كمي':'لفظي'),b:t.n+'. بتتعلمين '+ar(t.tr.length)+' حيل، وبعدها مثال محلول، وبعدها كويز.'}];
-  t.tr.forEach((x,i)=>f.push({k:'trick',n:i+1,h:'الحيلة '+ar(i+1)+' من '+ar(t.tr.length),b:x}));
+  t.tr.forEach((x,i)=>f.push({k:'trick',n:i+1,h:'الحيلة '+ar(i+1)+' من '+ar(t.tr.length),b:x,x:t.te[i]}));
   f.push({k:'ex',h:'مثال: السؤال',b:t.ex[0]});f.push({k:'ex',h:'مثال: الحل',b:t.ex[1]});[1,5].forEach((qi,j)=>f.push({k:'try',h:'جربي بنفسك '+ar(j+1)+' من 2',b:'',qid:t.id+'-'+qi}));
   f.push({k:'end',h:'خلصت المحاضرة',b:'الحين دورك: كويز '+t.n+'. الهدف 70% أو أكثر، وإذا ما وصلتي أعيدي المحاضرة بكرة.'});return f}
 function vLecture(t){const fr=t.frames;if(!LV2||LV2.t!==t.id)LV2={t:t.id,i:0,play:false,voice:false,speed:1};const L=LV2;
-  V.innerHTML=`<div class="grid enter" style="gap:14px">
+  V.innerHTML=`<div class="lecwrap enter"><div class="lcol">
   <div class="row"><button class="btn ghost" id="back">→ ${TM[t.id]?t.n:'المنهج'}</button><span class="chip ${t.s==='o'?'hi':t.s}">سلايدات</span>${S.watched[t.id]?'<span class="chip good">خلصتيها ✓</span>':''}</div>
   <div class="screen" id="scr"><div class="segs">${fr.map(()=>`<span class="seg"><i></i></span>`).join('')}</div><div class="stage" id="stage"></div><span class="pg num" id="pg"></span></div>
   <div class="row" style="justify-content:center"><button class="btn ghost" id="pv">→ السابقة</button><button class="btn hi" id="nx">التالية ←</button></div>
   <div class="row" style="justify-content:center;gap:6px"><button class="chip n" id="pp"></button><button class="chip n num" id="sp"></button><button class="chip n" id="vo"></button></div>
-  ${vidHTML(t.id)}
+  </div><div class="rcol">${vidHTML(t.id)}
   <section class="panel grid" style="gap:8px"><div class="sec-title"><h3>✍️ ملاحظاتي على هذي السلايدة</h3><span class="muted" id="nsv" style="font-size:12px"></span></div>
     <textarea id="note" rows="3" placeholder="اكتبي الحيلة بأسلوبك، أو أي شي تبين تتذكرينه…"></textarea></section>
   <section class="panel grid" style="gap:8px"><div class="sec-title"><h3>🖊 المسودة</h3><div class="row" style="gap:6px"><button class="chip hi" data-pc="ink">قلم</button><button class="chip n" data-pc="quant">أزرق</button><button class="chip n" data-pc="bad">أحمر</button><button class="chip n" data-pc="er">ممحاة</button><button class="chip n" id="pclr">امسحي الكل</button></div></div>
-    <canvas id="pad" class="pad" aria-label="مسودة للكتابة"></canvas><p class="muted" style="font-size:12px">اكتبي بإصبعك أو بالقلم. مسودة كل سلايدة تنحفظ على هذا الجهاز.</p></section></div>`;
+    <canvas id="pad" class="pad" aria-label="مسودة للكتابة"></canvas><p class="muted" style="font-size:12px">اكتبي بإصبعك أو بالقلم. مسودة كل سلايدة تنحفظ على هذا الجهاز. إذا كتبتي بالقلم، المنصة تتجاهل لمسة كفك.</p></section></div></div>`;
   const nav=d=>{L.i=Math.min(fr.length-1,Math.max(0,L.i+d));drawFrame()};
   V.querySelector('#back').onclick=()=>{sub=TM[t.id]?{lesson:t.id}:null;stopTimer();vLearn()};
   V.querySelector('#pp').onclick=()=>{L.play=!L.play;drawFrame()};
@@ -837,8 +935,8 @@ let PAD={c:null,ctx:null,col:'ink',draw:false,key:null};
 function padInit(){const c=V.querySelector('#pad');if(!c)return;PAD.c=c;const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);
   const x=c.getContext('2d');x.scale(d,d);x.lineCap='round';x.lineJoin='round';PAD.ctx=x;let last=null;
   const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}PAD.draw=true;last=pos(e);e.preventDefault()};
-  c.onpointermove=e=>{if(!PAD.draw)return;const p=pos(e),er=PAD.col==='er';x.globalCompositeOperation=er?'destination-out':'source-over';
+  c.onpointerdown=e=>{if(e.pointerType==='pen')PAD.pen=true;if(PAD.pen&&e.pointerType==='touch')return;try{c.setPointerCapture(e.pointerId)}catch(_){}PAD.draw=true;last=pos(e);e.preventDefault()};
+  c.onpointermove=e=>{if(!PAD.draw||(PAD.pen&&e.pointerType==='touch'))return;const p=pos(e),er=PAD.col==='er';x.globalCompositeOperation=er?'destination-out':'source-over';
     x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--'+(er?'ink':PAD.col)).trim()||'#000';x.lineWidth=er?24:(1.8+(e.pressure||.5)*2.6);
     x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p};
   c.onpointerup=c.onpointercancel=()=>{if(!PAD.draw)return;PAD.draw=false;try{localStorage.setItem('pad:'+PAD.key,c.toDataURL('image/png'))}catch(e){}}}
@@ -854,7 +952,7 @@ function drawFrame(){clearTimeout(LT);const L=LV2,t=lecOf(L.t),fr=t.frames,f=fr[
     st.innerHTML=`<span class="fh">${esc(f.h)}</span>${q.p!=null?`<div class="fpass">${esc(PASS[q.p])}</div>`:''}<p class="fq">${fm(q.q)}</p><div class="fopts">${ord.map((oi,k)=>`<button class="fopt" data-oi="${oi}"><span class="bub">${KEYS[k]}</span><span>${fm(q.o[oi])}</span></button>`).join('')}</div><div id="fex"></div>`;
     st.querySelectorAll('.fopt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.oi===q.a;st.querySelectorAll('.fopt').forEach(x=>{x.disabled=true;if(+x.dataset.oi===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
       st.querySelector('#fex').innerHTML=`<div class="fexp ${ok?'':'no'}"><b>${ok?'صح ✓':'مو هذي'}</b> ${fm(q.e)}</div>`;if(ok){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top,14)}})}
-  else st.innerHTML=`${f.k==='trick'&&f.n?`<span class="fnum">${ar(f.n)}</span>`:''}<span class="fh">${esc(f.h)}</span><p class="fb">${fm(f.b)}</p>${f.k==='end'?`<div class="row" style="justify-content:center"><button class="btn hi" id="lq">${t.quiz?'ابدئي الكويز':t.id==='plan'?'افتحي الخطة':'كمّلي المنهج'}</button><button class="btn ghost" id="lr">من البداية</button></div>`:''}`;
+  else st.innerHTML=`${f.k==='trick'&&f.n?`<span class="fnum">${ar(f.n)}</span>`:''}<span class="fh">${esc(f.h)}</span><p class="fb">${fm(f.b)}</p>${f.x?`<p class="fex2">✏️ مثال: ${fm(f.x)}</p>`:''}${f.k==='end'?`<div class="row" style="justify-content:center"><button class="btn hi" id="lq">${t.quiz?'ابدئي الكويز':t.id==='plan'?'افتحي الخطة':'كمّلي المنهج'}</button><button class="btn ghost" id="lr">من البداية</button></div>`:''}`;
   V.querySelectorAll('.seg').forEach((s,i)=>s.className='seg'+(i<L.i?' d':'')+(i===L.i?' c':'')+(L.play?' run':''));
   V.querySelector('#pg').textContent=ar(L.i+1)+' / '+ar(fr.length);
   const dur=Math.max(4500,plain(f.h+f.b).length*80)/L.speed,cur=V.querySelector('.seg.c i');
