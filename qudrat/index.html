@@ -539,9 +539,9 @@ const PLAN=[
  {d:4,g:'الجبر والخطأ السياقي',t:['q3','v3']},{d:5,g:'الهندسة والاستيعاب',t:['q4','v4']},
  {d:6,g:'الإحصاء والارتباط',t:['q5','v5']},{d:7,g:'المقارنات والمسائل',t:['q6','q7']},
  {d:8,g:'أول محاكي',k:[['اختبار محاكي كامل','mock'],['حللي كل غلطة في دفتر الأخطاء','notebook'],['أعيدي كويز أي موضوع تحت 70%','learn']]},
- {d:9,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['حلّي أخطائي من الدفتر','fix'],['60 سؤال لفظي من التجميعات']]},
+ {d:9,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['حلّي أخطائي من الدفتر','fix'],['تجميعتين كاملتين من قسم التجميعات','taj']]},
  {d:10,g:'ثاني محاكي',k:[['اختبار محاكي كامل','mock'],['حللي الأخطاء','notebook'],['كاردز المواضيع الضعيفة','cards']]},
- {d:11,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['100 سؤال كمي من التجميعات بوقت'],['حلّي أخطائي من الدفتر','fix']]},
+ {d:11,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['4 تجميعات كمي (100 سؤال)','tajq'],['حلّي أخطائي من الدفتر','fix']]},
  {d:12,g:'ثالث محاكي',k:[['اختبار محاكي كامل','mock'],['حللي الأخطاء','notebook'],['أعيدي فيديو أضعف موضوعين']]},
  {d:13,g:'آخر محاكي',k:[['اختبار محاكي كامل أخير','mock'],['راجعي دفتر الأخطاء كامل','notebook'],['كل الكاردز','cards']]},
  {d:14,g:'يوم خفيف',k:[['ساعتين بس: الكاردز والقوانين','cards'],['جهزي الهوية وتأكدي من مكان الاختبار'],['نامي بدري. النوم يثبت المذاكرة']]}
@@ -610,7 +610,7 @@ function burst(x,y,n){if(RM)return;const cols=['var(--hi)','var(--quant)','var(-
     document.body.appendChild(e);setTimeout(()=>e.remove(),1050)}}
 
 /* ===================== التنقل ===================== */
-const NAV=[['home','الرئيسية'],['plan','الخطة'],['learn','المنهج'],['cards','الكاردز'],['mock','الاختبارات'],['notebook','الأخطاء']];
+const NAV=[['home','الرئيسية'],['plan','الخطة'],['learn','المنهج'],['cards','الكاردز'],['mock','التجميعات'],['notebook','الأخطاء']];
 let sub=null;
 function renderNav(){const h=(location.hash||'#home').slice(1);
   document.getElementById('tabs').innerHTML=NAV.map(([k,v])=>`<a href="#${k}" ${h===k||(h==='quiz'&&k==='learn')?'aria-current="page"':''}><i></i><span>${v}</span>${k==='notebook'&&misCount()?`<span class="badge num">${ar(misCount())}</span>`:''}</a>`).join('');renderXP()}
@@ -621,6 +621,8 @@ function go(r){const [a,b]=r.split(':');
   if(a==='cards'){sub={cards:b};C=null;if(location.hash==='#cards')route();else location.hash='#cards';return}
   if(a==='weak'){const ids=shuf(weakTopics(3).flatMap(t=>t.q.map((_,i)=>t.id+'-'+i))).slice(0,20);startQuiz(ids,{title:'كويز مخلوط من أضعف مواضيعك'});return}
   if(a==='fix'){fixQuiz();return}
+  if(a==='taj'){startTaj('mix');return}
+  if(a==='tajq'){startTaj('q');return}
   location.hash='#'+a;}
 function route(){stopTimer();renderNav();const h=(location.hash||'#home').slice(1);
   ({cert:vCert,home:vHome,plan:vPlan,learn:vLearn,cards:vCards,mock:vMock,notebook:vNote,quiz:()=>{if(!Q)location.hash='#learn';else drawQ()}}[h]||vHome)();
@@ -718,6 +720,56 @@ function bindVid(){const p=V.querySelector('.vid');if(!p)return;const tid=p.data
   const sv=p.querySelector('[data-vs]');if(sv)sv.onclick=()=>{const id=ytId(p.querySelector('.vin').value);if(!id){toast('هذا مو رابط يوتيوب');return}S.vids[tid]=id;persist();p.outerHTML=vidHTML(tid);bindVid();toast('انحفظ الفيديو ✓')};
   const x=p.querySelector('[data-vx]');if(x)x.onclick=()=>{delete S.vids[tid];persist();p.outerHTML=vidHTML(tid);bindVid()}}
 
+/* ===================== التجميعات: أسئلة كمي تتولد ===================== */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),frac=(a,b)=>{const g=gcd(a,b);return '`'+a/g+'/'+b/g+'`'},r2=x=>Math.round(x*100)/100;
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(d=>SUP[d]).join('');
+function opts(ans,c){const out=[String(ans)];for(const x of c){const s=String(x);if(s&&!out.includes(s)&&!/NaN|Infinity|undefined/.test(s))out.push(s);if(out.length===4)break}
+  let k=1;while(out.length<4){const v=String(r2(parseFloat(String(ans).replace(/[^\d.\-]/g,''))+k));const s=String(ans).includes('%')?v+'%':v;if(!out.includes(s))out.push(s);k++}return out}
+const POLY={5:'الخماسي',6:'السداسي',7:'السباعي',8:'الثماني',9:'التساعي',10:'العشاري'};
+const GEN={
+ q1:[()=>{const p=pick([10,15,20,25,30,40,60,75]),n=ri(2,20)*20,a=p*n/100;return{q:'`'+p+'% من '+n+'` = ؟',o:opts(a,[a+n/10,a*2,n-a,a/2]),e:'`'+n+' × '+p+' ÷ 100 = '+a+'`. أو: 10% من '+n+' = '+n/10+'، وابني عليها.'}},
+  ()=>{const a=pick([20,40,50,80,100,200,400]),pc=pick([10,20,25,50]),up=Math.random()<.5,b=a*(1+(up?1:-1)*pc/100),d=Math.abs(b-a);
+   return{q:'تغيّر عدد من '+a+' إلى '+b+'. كم نسبة '+(up?'الزيادة':'النقص')+'؟',o:opts(pc+'%',[r2(d/b*100)+'%',pc*2+'%',(pc+5)+'%',d+'%']),e:'التغير '+d+' ÷ القيمة الأصلية '+a+' = '+pc+'%. القسمة على '+b+' فخ.'}},
+  ()=>{const p=pick([10,20,25,50]),o=ri(2,20)*20,P=o*(1-p/100);return{q:'بعد خصم '+p+'% صار سعر قطعة '+P+' ريال. كم سعرها الأصلي؟',o:opts(o,[r2(P*(1+p/100)),P+p,o+p]),e:'السعر بعد الخصم = '+(100-p)+'% من الأصل، فـ `'+P+' ÷ '+(1-p/100)+' = '+o+'`.'}}],
+ q2:[()=>{const [x,y]=pick([[1,2],[2,3],[3,4],[3,5],[2,5],[4,5],[5,7],[1,3]]),k=ri(2,12),t=(x+y)*k;return{q:'النسبة بين عددين `'+x+':'+y+'` ومجموعهما '+t+'. كم العدد الأكبر؟',o:opts(y*k,[x*k,t-y,y*(k+1),k]),e:'الأجزاء '+(x+y)+'، والجزء `'+t+' ÷ '+(x+y)+' = '+k+'`، فالأكبر `'+y+' × '+k+' = '+y*k+'`.'}},
+  ()=>{let w1,d1,w2;for(;;){w1=ri(2,8);d1=ri(3,12);const pr=w1*d1,ds=[];for(let i=2;i<pr;i++)if(pr%i===0&&i!==w1&&i<=16)ds.push(i);if(ds.length){w2=pick(ds);break}}const d2=w1*d1/w2;
+   return{q:w1+' عمال يخلصون عمل في '+d1+' أيام. كم يوم يحتاج '+w2+' عمال؟',o:opts(d2,[r2(d1*w2/w1),d2+1,Math.abs(d1+w1-w2)||d2+2]),e:'عكسية: `'+w1+' × '+d1+' = '+w1*d1+' = '+w2+' × أ`، فـ أ = '+d2+'.'}},
+  ()=>{const s=pick([10000,50000,100000,200000]),c=ri(2,9),km=c*s/100000;return{q:'خريطة مقياسها `1:'+s+'`. كم كيلو تمثل '+c+' سم؟',o:opts(km,[km*10,r2(km/10),c,km+1]),e:'`'+c+' × '+s+' = '+c*s+' سم`، واحذفي 5 أصفار للكيلو: '+km+' كم.'}}],
+ q3:[()=>{const a=ri(2,9),x=ri(-5,12),b=ri(1,20),c=a*x+b;return{q:'`'+a+'س + '+b+' = '+c+'`، كم س؟',o:opts(x,[x+1,x===0?2:-x,x+2,r2((c+b)/a)]),e:'`'+a+'س = '+(c-b)+'`، فـ `س = '+x+'`. أو جربي الخيارات بالتعويض.'}},
+  ()=>{const b=pick([2,3,5]),m=ri(3,b===2?7:5),n=ri(1,m-1),a=b**(m-n);return{q:'`'+b+sup(m)+' ÷ '+b+sup(n)+'` = ؟',o:opts(a,[b*(m-n),a*b,m-n,b**(m-n+1)]),e:'نطرح الأسس: `'+b+sup(m-n)+' = '+a+'`.'}},
+  ()=>{const x=ri(1,9),y=ri(1,x),s=x+y,d=x-y;return{q:'إذا `س + ص = '+s+'` و `س − ص = '+d+'`، فإن س = ؟',o:opts(x,[y,s,d||x+2,s+d]),e:'اجمعي المعادلتين: `2س = '+(s+d)+'`، فـ `س = '+x+'`.'}}],
+ q4:[()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=ri(1,a===3?5:2),A=a*k,B=b*k;return{q:'مثلث قائم ضلعاه القائمان '+A+' و '+B+'. طول الوتر؟',o:opts(c*k,[A+B,c*k+k,B+1,c*k-1]),e:'ثلاثية `'+a+'-'+b+'-'+c+'` مضروبة في '+k+'.'}},
+  ()=>{const n=ri(5,10),a=(n-2)*180;return{q:'مجموع الزوايا الداخلية للشكل '+POLY[n]+'؟',o:opts(a+'°',[n*180+'°',(n-1)*180+'°',(n-3)*180+'°']),e:'`('+n+' − 2) × 180 = '+a+'`.'}},
+  ()=>{const l=ri(4,15),w=ri(2,l-1);return{q:'مستطيل مساحته '+l*w+' وطوله '+l+'. محيطه؟',o:opts(2*(l+w),[l*w,l+w,2*(l+w)+2,4*l]),e:'العرض `'+l*w+' ÷ '+l+' = '+w+'`، والمحيط `2 × ('+l+' + '+w+') = '+2*(l+w)+'`.'}},
+  ()=>{const r=pick([7,14,21]),A=22*r*r/7;return{q:'مساحة دائرة نصف قطرها '+r+' (ط = `22/7`)؟',o:opts(A,[44*r/7,r*r,A/2]),e:'`22/7 × '+r+'² = '+A+'`.'}}],
+ q5:[()=>{const n=ri(3,6),m=ri(5,20),M=m+ri(1,4),v=(n+1)*M-n*m;return{q:'متوسط '+n+' أعداد يساوي '+m+'. أُضيف عدد فصار المتوسط '+M+'. ما العدد؟',o:opts(v,[M,M+m,v+n,v-M]),e:'المجموع الجديد `'+(n+1)+' × '+M+' = '+(n+1)*M+'`، والقديم `'+n+' × '+m+' = '+n*m+'`، والفرق '+v+'.'}},
+  ()=>{const s=new Set();while(s.size<5)s.add(ri(1,40));const a=[...s],so=a.slice().sort((x,y)=>x-y);return{q:'وسيط القيم '+a.join('، ')+'؟',o:opts(so[2],[a[2],Math.round(a.reduce((x,y)=>x+y)/5),so[4]-so[0],so[1]]),e:'بعد الترتيب: '+so.join('، ')+'، واللي بالنص '+so[2]+'.'}},
+  ()=>{const r=ri(2,7),b=ri(2,7),t=r+b;return{q:'كيس فيه '+r+' كرات حمراء و '+b+' زرقاء. احتمال سحب حمراء؟',o:opts(frac(r,t),[frac(b,t),frac(r,b),frac(1,t),frac(r,t+1)]),e:'المطلوب '+r+' من الكل '+t+'.'}},
+  ()=>{const n=ri(3,5),f=[1,1,2,6,24,120][n];return{q:'بكم طريقة نرتب '+n+' كتب مختلفة على رف؟',o:opts(f,[n*n,n,f/2||n+1,f+n]),e:'`'+n+'! = '+f+'`.'}}],
+ q6:[()=>{const a=pick([10,20,25,40,50]),b=pick([20,40,60,80]);return{q:'الأولى: `'+a+'% من '+b+'` — الثانية: `'+b+'% من '+a+'`',o:CMP,a:2,e:'`أ% من ب = ب% من أ`، فهي متساوية.'}},
+  ()=>{const q=ri(3,9),p=ri(1,q-1);return{q:'الأولى: `('+p+'/'+q+')²` — الثانية: `'+p+'/'+q+'`',o:CMP,a:1,e:'تربيع كسر بين 0 و 1 يصغّره.'}},
+  ()=>({q:'`س > 0` — الأولى: `س'+pick(['²','³'])+'` — الثانية: `س`',o:CMP,a:3,e:'جربي `س = 2` بعدها `س = ½`: الجواب يتغير.'}),
+  ()=>{const a=ri(3,19),b=ri(3,19);return{q:'الأولى: `'+a+' × '+b+'` — الثانية: `'+a+' × '+(b+1)+'`',o:CMP,a:1,e:'نفس العدد '+a+' مضروب في عدد أكبر، بدون حساب.'}},
+  ()=>{const m=ri(2,9),n=ri(2,9);return{q:'الأولى: `√'+m*m+' + √'+n*n+'` — الثانية: `√'+(m*m+n*n)+'`',o:CMP,a:0,e:'الأولى `'+(m+n)+'`، والثانية أقل من '+(m+n)+'. الجذور ما تنجمع.'}},
+  ()=>{const k=ri(1,9);return{q:'ص عدد حقيقي — الأولى: `ص + '+k+'` — الثانية: `ص − '+k+'`',o:CMP,a:0,e:'الأولى أكبر بـ '+2*k+' دائمًا.'}},
+  ()=>{const a=ri(2,5);return{q:'الأولى: `(−'+a+')³` — الثانية: `(−'+a+')²`',o:CMP,a:1,e:'`'+(-(a**3))+'` مقابل `'+a*a+'`.'}}],
+ q7:[()=>{const v=pick([40,50,60,75,80,90,120]),t=pick([1.5,2,2.5,3,4]),d=v*t;return{q:'سيارة سرعتها '+v+' كم/س. كم تقطع في '+t+' ساعة؟',o:opts(d,[v+t,d+v/2,r2(v/t),d-v]),e:'المسافة = السرعة × الزمن = `'+v+' × '+t+' = '+d+'`.'}},
+  ()=>{const [d,a,b]=pick([[60,30,60],[120,40,60],[120,60,40],[180,30,90],[300,50,75],[120,30,60]]),av=2*d/(d/a+d/b);return{q:'قطع '+d+' كم ذهابًا بسرعة '+a+' وإيابًا بسرعة '+b+'. متوسط سرعته؟',o:opts(av,[(a+b)/2,av+5,av-4]),e:'الزمن `'+d/a+' + '+d/b+' = '+(d/a+d/b)+'`، والمسافة '+2*d+'، فالمتوسط '+av+'. متوسط السرعتين فخ.'}},
+  ()=>{const s=ri(5,15),m=pick([2,3]),t=s*(m+1);return{q:'عمر سعد '+(m===2?'ضعف':'ثلاثة أضعاف')+' عمر أخته، ومجموع عمريهما '+t+'. عمر أخته؟',o:opts(s,[s*m,t/2,s+m]),e:'`س + '+m+'س = '+t+'`، فـ `س = '+s+'`.'}},
+  ()=>{const n=pick([3,5]),mid=ri(8,30),sum=n*mid;return{q:n+' أعداد صحيحة متتالية مجموعها '+sum+'. أكبرها؟',o:opts(mid+(n-1)/2,[mid,mid+n,mid-1]),e:'اللي بالنص `'+sum+' ÷ '+n+' = '+mid+'`، فالأكبر '+(mid+(n-1)/2)+'.'}}]};
+let GN=0;
+function genQ(tid){const g=pick(GEN[tid])(),id='g'+Date.now().toString(36)+(GN++);QS[id]={id,t:tid,s:'q',q:g.q,o:g.o,e:g.e,a:g.a??0,p:null,fx:tid==='q6',gen:1};return id}
+function regGen(){Object.entries(S.genq||{}).forEach(([id,g])=>{QS[id]={id,s:'q',p:null,gen:1,...g}})}
+function addMis(x){S.mis[x.id]={n:(S.mis[x.id]?.n||0)+1,ok:0};if(x.gen){S.genq=S.genq||{};S.genq[x.id]={t:x.t,q:x.q,o:x.o,e:x.e,a:x.a,fx:x.fx}}}
+function okMis(x){if(S.mis[x.id]){S.mis[x.id].ok++;if(S.mis[x.id].ok>=2){delete S.mis[x.id];if(S.genq)delete S.genq[x.id]}}}
+const QT=T.filter(t=>t.s==='q').map(t=>t.id);
+function startTaj(k){let ids;
+  if(k==='mix')ids=shuf([...Array.from({length:12},()=>genQ(pick(QT))),...shuf(ALLQ.filter(id=>QS[id].s==='v')).slice(0,8)]);
+  else if(k==='q')ids=Array.from({length:25},()=>genQ(pick(QT)));
+  else ids=Array.from({length:10},()=>genQ(k));
+  startQuiz(ids,{title:k==='mix'?'تجميعة كاملة':k==='q'?'تجميعة كمي':'تجميعة '+TM[k].n,taj:1})}
+
 /* ===================== الكويز ===================== */
 let Q=null;
 function startQuiz(ids,opt){if(!ids.length)return;
@@ -742,12 +794,12 @@ function drawQ(){stopTimer();
 function answer(k){if(Q.ans!==null)return;Q.ans=k;const x=QS[Q.ids[Q.i]],ok=Q.orders[Q.i][k]===x.a;
   const btn=V.querySelector(`.opt[data-k="${k}"]`),r=btn?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};
   S.solved++;Q.res[Q.i]=ok;
-  if(ok){S.correct++;Q.ok++;Q.combo++;S.xp+=10;markDay();if(S.mis[x.id]){S.mis[x.id].ok++;if(S.mis[x.id].ok>=2)delete S.mis[x.id]}burst(r.left+r.width-30,r.top+20,Q.combo>=3?24:14)}
-  else{Q.combo=0;Q.wrong.push(x.id);S.mis[x.id]={n:(S.mis[x.id]?.n||0)+1,ok:0}}
+  if(ok){S.correct++;Q.ok++;Q.combo++;S.xp+=10;markDay();okMis(x);burst(r.left+r.width-30,r.top+20,Q.combo>=3?24:14)}
+  else{Q.combo=0;Q.wrong.push(x.id);addMis(x)}
   persist();renderNav();drawQ();
   if(!ok&&A&&!RM){const w=V.querySelector('.opt.wrong');if(w)A.animate(w,{translateX:[0,-8,8,-5,5,0],duration:420,ease:'outQuad'})}}
 function next(){Q.i++;Q.ans=null;drawQ();window.scrollTo({top:0})}
-function endQuiz(){const sc=pct(Q.ok,Q.ids.length),t=Q.opt.topic;let bonus=20;
+function endQuiz(){const sc=pct(Q.ok,Q.ids.length),t=Q.opt.topic;let bonus=20;if(Q.opt.taj)S.tajN=(S.tajN||0)+1;
   if(t){S.tries[t]=(S.tries[t]||0)+1;if(S.best[t]==null||sc>S.best[t])S.best[t]=sc}
   if(sc>=85)bonus+=30;addXP(bonus,sc>=85?'كويز ممتاز':'كويز مكتمل');persist();
   const msg=sc>=85?'ممتاز. هذا مستوى التسعين.':sc>=70?'عديتي. راجعي الأخطاء وانتقلي للموضوع اللي بعده.':'أقل من 70%. القاعدة: أعيدي الفيديو والكويز بكرة.';
@@ -797,12 +849,17 @@ let M=null;
 function startMock(ids,name,key){M={ids,name,key,i:0,a:{},fl:{},end:Date.now()+ids.length*60e3,orders:ids.map(id=>QS[id].fx?[0,1,2,3]:shuf([0,1,2,3])),done:false};drawMock();scrollTo({top:0})}
 function vMock(){if(M&&!M.done)return drawMock();if(M&&M.done)return mockResult();
   const hi=S.mocks.filter(m=>m.sc>90).length;
-  V.innerHTML=`<div class="grid enter" style="gap:16px"><div><h1>الاختبارات التجريبية</h1><p class="muted">دقيقة لكل سؤال، والتصحيح بعد ما تسلّمين. بعدها تشوفين تحليل الدرجة لكل موضوع، والشرح تحت كل سؤال.</p></div>
+  V.innerHTML=`<div class="grid enter" style="gap:16px"><div><h1>التجميعات والاختبارات</h1><p class="muted">دقيقة لكل سؤال، والتصحيح بعد ما تسلّمين. بعدها تشوفين تحليل الدرجة لكل موضوع، والشرح تحت كل سؤال.</p></div>
+  <section class="panel grid" style="gap:12px"><div class="sec-title"><h2>🔁 التجميعات</h2><span class="chip hi">${S.tajN?'خلصتي '+S.tajN+' تجميعة':'أسئلة جديدة كل مرة'}</span></div>
+  <p class="muted" style="font-size:14px">أسئلة الكمي تتولد بأرقام جديدة كل مرة، فما تخلص ولا تتكرر. والشرح يطلع بعد كل جواب، والغلط يروح لدفتر الأخطاء.</p>
+  <div class="row"><button class="btn hi" data-tj="mix">تجميعة كاملة: 20 سؤال</button><button class="btn" data-tj="q">كمي فقط: 25 سؤال</button></div>
+  <div class="row" style="gap:6px">${QT.map(t=>`<button class="chip q" data-tj="${t}">${TM[t].n} · 10</button>`).join('')}</div></section>
   <div style="background:var(--hi-soft);border-radius:16px;padding:12px 14px"><b>القاعدة الذهبية: التكرار أبو التعلّم.</b> كرري الاختبارات لين تجيبين <b>فوق 90% مرتين ورا بعض</b>. مرات فوق 90% لين الحين: <b class="num">${ar(hi)}</b></div>
   <div class="exams">${EXAMS.map(e=>{const r=S.exams[e.id];return `<button class="exam" data-e="${e.id}"><span class="bub ${r&&r.best>90?'ok':r?'f':''}" style="width:44px;height:44px;font-size:14px">${r?ar(r.best)+'%':'▶'}</span><span class="grid" style="gap:0;text-align:start;min-width:0"><b>${e.n}</b><span class="muted num" style="font-size:13px">${sep([ar(e.ids.length)+' سؤال',ar(e.ids.length)+' دقيقة',...(r?[ar(r.tries)+' محاولات']:[])])}</span></span></button>`}).join('')}
   <button class="exam" data-e="rand"><span class="bub" style="width:44px;height:44px;font-size:17px">🎲</span><span class="grid" style="gap:0;text-align:start"><b>اختبار عشوائي</b><span class="muted num" style="font-size:13px">30 سؤال مختلفة كل مرة، 30 دقيقة</span></span></button></div>
   <p class="muted" style="font-size:13px">النسبة تقدير تقريبي لمستواك، وليست درجة قياس الرسمية. كل اختبار يعطيك 50 نقطة.</p>
   ${S.mocks.length?`<div class="panel"><h2 style="margin-bottom:10px">سجل محاولاتك</h2><div class="grid" style="gap:12px">${S.mocks.slice().reverse().map(m=>`<div class="grid" style="gap:6px"><div class="row" style="justify-content:space-between"><span>${esc(m.n||'اختبار')}، <span class="muted num">${esc(m.dt)}</span></span><b class="num" style="color:${m.sc>90?'var(--good)':'inherit'}">${ar(m.sc)}%</b></div><div class="split" style="max-width:none"><div class="bar"><i style="width:${m.q}%"></i></div><div class="bar"><i style="width:${m.v}%;background:var(--verbal)"></i></div></div></div>`).join('')}</div></div>`:''}</div>`;
+  V.querySelectorAll('[data-tj]').forEach(b=>b.onclick=()=>startTaj(b.dataset.tj));
   V.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e;if(k==='rand'){const all=Object.values(QS);startMock([...shuf(all.filter(x=>x.s==='q')).slice(0,15),...shuf(all.filter(x=>x.s==='v')).slice(0,15)].map(x=>x.id),'اختبار عشوائي',null)}else{const e=EXAMS.find(x=>x.id===k);startMock(e.ids,e.n,e.id)}});
 }
 function drawMock(){stopTimer();const x=QS[M.ids[M.i]],ord=M.orders[M.i];
@@ -827,7 +884,7 @@ function finishMock(){stopTimer();if(M.done)return;M.done=true;let q=0,v=0,qn=0,
   M.ids.forEach((id,i)=>{const x=QS[id],ok=M.a[i]!=null&&M.orders[i][M.a[i]]===x.a;
     (M.by[x.t]=M.by[x.t]||[0,0])[1]++;if(ok)M.by[x.t][0]++;
     if(x.s==='q'){qn++;if(ok)q++}else{vn++;if(ok)v++}
-    if(M.a[i]!=null)S.solved++;if(ok){S.correct++;if(S.mis[id]){S.mis[id].ok++;if(S.mis[id].ok>=2)delete S.mis[id]}}else S.mis[id]={n:(S.mis[id]?.n||0)+1,ok:0}});
+    if(M.a[i]!=null)S.solved++;if(ok){S.correct++;okMis(x)}else addMis(x)});
   M.r={q:pct(q,qn),v:pct(v,vn),sc:pct(q+v,qn+vn)};
   if(M.key){const e=S.exams[M.key]||{best:0,tries:0};e.tries++;e.best=Math.max(e.best,M.r.sc);S.exams[M.key]=e}
   S.mocks.push({n:M.name,dt:new Date().toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'short'}),...M.r});
@@ -973,13 +1030,14 @@ document.addEventListener('keydown',e=>{if(!(sub&&sub.lecture)||location.hash!==
   const fr=lecOf(LV2.t).frames;if(e.key==='ArrowLeft'){LV2.i=Math.min(fr.length-1,LV2.i+1);drawFrame()}else if(e.key==='ArrowRight'){LV2.i=Math.max(0,LV2.i-1);drawFrame()}else if(e.key===' '){e.preventDefault();LV2.play=!LV2.play;drawFrame()}});
 
 /* ===================== تشغيل ===================== */
+regGen();
 if(!location.hash)history.replaceState(null,'','#home');
 route();
 if(A&&!RM){A.animate('.brand',{opacity:[0,1],translateX:[20,0],duration:800,ease:'outExpo'})}
 (async()=>{try{
   if(!window.claude?.use)return;const d=await window.claude.use('db');if(!d)return;db=d;
   const snap=await db.doc('progress/main').get();
-  if(snap.exists){const v=snap.data()?.state;if(v){S=Object.assign(blank(),JSON.parse(v));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}}
+  if(snap.exists){const v=snap.data()?.state;if(v){S=Object.assign(blank(),JSON.parse(v));regGen();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}}
   else persist();
   setSave('محفوظ في حسابك ويظهر على كل أجهزتك');if(location.hash!=='#quiz'&&!(M&&!M.done))route();
 }catch(e){}})();
