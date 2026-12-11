@@ -111,6 +111,11 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);bord
 .dtab{border-collapse:collapse;font-size:15px;min-width:220px} .dtab th,.dtab td{padding:6px 16px;border-bottom:1px solid var(--line);text-align:center} .dtab th{color:var(--muted);font-weight:600}
 .seq .net{width:96px;height:124px}
 .fopt .dchart,.stage .dchart{color:var(--ink)}
+
+.npad{height:min(56vh,520px)} .spad{height:300px;margin-top:8px}
+.scratch{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px} .scratch summary{cursor:pointer;font-weight:600;color:var(--muted)} .scratch .ptools{margin-top:10px}
+.inks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.inkc{background:var(--paper);border:0;border-radius:14px;padding:10px;display:grid;gap:6px;text-align:start} .inkc img{width:100%;aspect-ratio:3/2;object-fit:contain;background:var(--surface);border-radius:10px}
 /* bubble = the core motif */
 .bub{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:inline-grid;place-items:center;font-size:11px;font-weight:700;transition:background .35s var(--ease),border-color .35s,transform .35s var(--ease)}
 .bub.f{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -1123,9 +1128,9 @@ function drawQ(){stopTimer();
   <div class="qcard"><p class="qtext">${fm(x.q)}</p>${qimg(x)}
   <div class="opts">${ord.map((oi,k)=>{let cl='';if(done){if(oi===x.a)cl='right';else if(k===Q.ans)cl='wrong'}return `<button class="opt ${cl}" data-k="${k}" ${done?'disabled':''}><span class="bub">${KEYS[k]}</span><span>${fm(x.o[oi])}</span></button>`}).join('')}</div>
   ${done?`<div class="explain ${ord[Q.ans]===x.a?'':'no'}"><b>${ord[Q.ans]===x.a?'صح ✓ الحيلة:':'غلط، انضاف لدفتر الأخطاء. الحيلة:'}</b>${fm(x.e)}</div>${qNoteHTML(x)}
-  <div class="row"><button class="btn" id="nx">${Q.i+1<Q.ids.length?'السؤال الجاي ←':'شوفي النتيجة'}</button><span class="muted" style="font-size:12.5px">أو اضغطي Enter</span></div>`:'<p class="muted" style="font-size:12.5px">تقدرين تجاوبين بالأرقام 1 إلى 4 من الكيبورد</p>'}</div></div>`;
+  <div class="row"><button class="btn" id="nx">${Q.i+1<Q.ids.length?'السؤال الجاي ←':'شوفي النتيجة'}</button><span class="muted" style="font-size:12.5px">أو اضغطي Enter</span></div>`:''}</div>${done?'':scratchHTML()}</div>`;
   if(!done){const st=Date.now(),el=V.querySelector('#tm');timer=setInterval(()=>{const s=Math.floor((Date.now()-st)/1000);el.textContent=(s>=60?'⏳ ':'')+ar(Math.floor(s/60))+':'+ar(String(s%60).padStart(2,'0'));el.classList.toggle('late',s>=60)},250);
-    V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k))}
+    V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));bindScratch()}
   else{V.querySelector('#nx').onclick=next;bindQNote(x)}
 }
 function answer(k){if(Q.ans!==null)return;Q.ans=k;const x=QS[Q.ids[Q.i]],ok=Q.orders[Q.i][k]===x.a;
@@ -1378,18 +1383,45 @@ function noteCtx(){const h=location.hash;
   if(h==='#mock'&&M&&!M.done&&QS[M.ids[M.i]])return QS[M.ids[M.i]].t;
   if(sub&&sub.lecture)return sub.lecture;if(sub&&sub.lesson)return sub.lesson;if(sub&&sub.cards&&sub.cards!=='all'&&TM[sub.cards])return sub.cards;return 'general'}
 const ctxName=k=>k==='general'?'ملاحظات عامة':TM[k]?TM[k].n:LX[k]?LX[k].n:k;
-function openNotes(kk){closeNotes();const k=kk||noteCtx();S.tn=S.tn||{};
+/* ===================== الكتابة بالقلم ===================== */
+const INK='ink:';
+function inkGet(k){try{return localStorage.getItem(INK+k)}catch(e){return null}}
+function inkKeys(){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(INK))o.push(k.slice(INK.length))}}catch(e){}return o}
+function mkPad(c,key){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);
+  const x=c.getContext('2d');x.scale(d,d);x.lineCap='round';x.lineJoin='round';const P={col:'ink',pen:false,draw:false,last:null};
+  const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  const save=()=>{if(!key)return;try{localStorage.setItem(INK+key,c.toDataURL('image/png'))}catch(e){toast('المساحة امتلت، امسحي مسودات قديمة')}renderNB()};
+  c.onpointerdown=e=>{if(e.pointerType==='pen')P.pen=true;if(P.pen&&e.pointerType==='touch')return;try{c.setPointerCapture(e.pointerId)}catch(_){}P.draw=true;P.last=pos(e);e.preventDefault()};
+  c.onpointermove=e=>{if(!P.draw||(P.pen&&e.pointerType==='touch'))return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    const er=P.col==='er';x.globalCompositeOperation=er?'destination-out':'source-over';x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--'+(er?'ink':P.col)).trim()||'#000';
+    for(const ev of evs){const p=pos(ev);x.lineWidth=er?26:(1.6+(ev.pressure||.5)*2.8);x.beginPath();x.moveTo(P.last[0],P.last[1]);x.lineTo(p[0],p[1]);x.stroke();P.last=p}};
+  c.onpointerup=c.onpointercancel=()=>{if(!P.draw)return;P.draw=false;save()};
+  c.addEventListener('touchmove',e=>{if(P.draw)e.preventDefault()},{passive:false});
+  const d0=key&&inkGet(key);if(d0){const im=new Image();im.onload=()=>{x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(im,0,0,c.width,c.height);x.restore()};im.src=d0}
+  return{set col(v){P.col=v},clear(){x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();if(key){try{localStorage.removeItem(INK+key)}catch(e){}renderNB()}}}}
+function padTools(id){return `<div class="row ptools" style="gap:6px" data-pt="${id}"><button class="chip hi" data-pc="ink">قلم</button><button class="chip n" data-pc="quant">أزرق</button><button class="chip n" data-pc="bad">أحمر</button><button class="chip n" data-pc="er">ممحاة</button><button class="chip n" data-pclr>امسحي الكل</button></div>`}
+function bindPad(root,c,key){const p=mkPad(c,key),t=root.querySelector('.ptools');if(!t)return p;
+  t.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{p.col=b.dataset.pc;t.querySelectorAll('[data-pc]').forEach(z=>z.className='chip '+(z===b?'hi':'n'))});
+  t.querySelector('[data-pclr]').onclick=()=>p.clear();return p}
+function scratchHTML(){return `<details class="scratch" ${matchMedia('(pointer:coarse)').matches?'open':''}><summary>🖊 مسودة: اكتبي بالقلم وأنتِ تحلين</summary>${padTools('s')}<canvas class="pad spad" aria-label="مسودة"></canvas></details>`}
+function bindScratch(){const d=V.querySelector('.scratch');if(!d)return;let on=false;d.ontoggle=()=>{if(d.open&&!on){on=true;bindPad(d,d.querySelector('canvas'),null)}};if(d.open)setTimeout(d.ontoggle,30)}
+function openNotes(kk){closeNotes();const k=kk||noteCtx();S.tn=S.tn||{};const mode=localStorage.getItem('nmode')||'ink';
   const d=document.createElement('div');d.className='ndraw';d.id='ndraw';
-  d.innerHTML=`<div class="ndraw-in" role="dialog" aria-label="ملاحظاتي"><div class="sec-title"><div><span class="muted" style="font-size:12.5px">ملاحظاتي على</span><h3>${esc(ctxName(k))}</h3></div><button class="go" id="nclose" aria-label="سكّري">سكّري ✕</button></div>
-  <textarea id="ntext" rows="7" placeholder="اكتبي هنا بأسلوبك. وإذا تكتبين بقلم الآيباد، اكتبي داخل المربع مباشرة ويتحول لنص.">${esc(S.tn[k]||'')}</textarea>
-  <div class="row" style="justify-content:space-between"><span class="muted" id="nst" style="font-size:12.5px">${S.tn[k]?'محفوظة':'تنحفظ تلقائيًا'}</span><span class="row" style="gap:6px">${k!=='general'?'<button class="chip n" id="ngen">ملاحظات عامة</button>':''}<a class="chip hi" href="#notes" id="nall">كل ملاحظاتي</a></span></div></div>`;
+  d.innerHTML=`<div class="ndraw-in" role="dialog" aria-label="ملاحظاتي"><div class="sec-title"><div><span class="muted" style="font-size:12.5px">ملاحظاتي على</span><h3>${esc(ctxName(k))}</h3></div><button class="go" id="nclose">سكّري ✕</button></div>
+  <div class="row" style="gap:6px"><button class="chip ${mode==='ink'?'hi':'n'}" data-nm="ink">✍️ بالقلم</button><button class="chip ${mode==='txt'?'hi':'n'}" data-nm="txt">⌨️ بالكيبورد</button></div>
+  <div data-pane="ink" ${mode==='ink'?'':'hidden'} class="grid" style="gap:8px">${padTools('n')}<canvas class="pad npad" aria-label="اكتبي بالقلم"></canvas></div>
+  <div data-pane="txt" ${mode==='txt'?'':'hidden'}><textarea id="ntext" rows="7" placeholder="اكتبي هنا بأسلوبك.">${esc(S.tn[k]||'')}</textarea></div>
+  <div class="row" style="justify-content:space-between"><span class="muted" id="nst" style="font-size:12.5px">تنحفظ تلقائيًا على هذا الجهاز</span><span class="row" style="gap:6px">${k!=='general'?'<button class="chip n" id="ngen">ملاحظات عامة</button>':''}<a class="chip hi" href="#notes" id="nall">كل ملاحظاتي</a></span></div></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+  let pad=null;const initInk=()=>{if(!pad)pad=bindPad(d.querySelector('[data-pane="ink"]'),d.querySelector('.npad'),'n-'+k)};
+  if(mode==='ink')setTimeout(initInk,60);
+  d.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{const m=b.dataset.nm;try{localStorage.setItem('nmode',m)}catch(e){}d.querySelectorAll('[data-nm]').forEach(z=>z.className='chip '+(z===b?'hi':'n'));d.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==m);if(m==='ink')initInk()});
   const ta=d.querySelector('#ntext');let tm=null;ta.oninput=()=>{const v=ta.value;if(v.trim())S.tn[k]=v;else delete S.tn[k];d.querySelector('#nst').textContent='يحفظ…';clearTimeout(tm);tm=setTimeout(()=>{persist();const n=d.querySelector('#nst');if(n)n.textContent='انحفظت ✓'},500)};
   d.querySelector('#nclose').onclick=closeNotes;d.onclick=e=>{if(e.target===d)closeNotes()};d.querySelector('#nall').onclick=()=>closeNotes();
-  const g=d.querySelector('#ngen');if(g)g.onclick=()=>openNotes('general');
-  if(!matchMedia('(pointer:coarse)').matches)ta.focus()}
+  const g=d.querySelector('#ngen');if(g)g.onclick=()=>openNotes('general')}
+
 function closeNotes(){const d=document.getElementById('ndraw');if(d){persist();d.remove()}}
-function noteCount(){return Object.keys(S.tn||{}).length+Object.keys(S.notes||{}).length+Object.keys(S.qn||{}).length}
+function noteCount(){return inkKeys().filter(k=>k.startsWith('n-')).length+Object.keys(S.tn||{}).length+Object.keys(S.notes||{}).length+Object.keys(S.qn||{}).length}
 function vNotes(){S.tn=S.tn||{};S.qn=S.qn||{};const tk=Object.keys(S.tn),sk=Object.keys(S.notes),qk=Object.keys(S.qn);
   const free=['general',...T.map(t=>t.id)].filter(k=>!S.tn[k]);
   V.innerHTML=`<div class="grid enter" style="gap:16px">
@@ -1398,10 +1430,12 @@ function vNotes(){S.tn=S.tn||{};S.qn=S.qn||{};const tk=Object.keys(S.tn),sk=Obje
   <section class="panel grid" style="gap:12px"><div class="sec-title"><h2>على المواضيع</h2></div>
    ${tk.map(k=>`<div class="nitem"><div class="row" style="justify-content:space-between"><b>${esc(ctxName(k))}</b>${TM[k]?`<button class="go" data-go="lesson:${k}">الدرس ←</button>`:''}</div><textarea data-tn="${k}" rows="3">${esc(S.tn[k])}</textarea></div>`).join('')}
    <div class="row"><select id="nadd" aria-label="اختاري موضوع"><option value="">أضيفي ملاحظة على موضوع…</option>${free.map(k=>`<option value="${k}">${esc(ctxName(k))}</option>`).join('')}</select></div></section>
+  ${inkKeys().filter(k=>k.startsWith('n-')).length?`<section class="panel grid" style="gap:10px"><div class="sec-title"><h2>✍️ بخط يدك</h2></div><div class="inks">${inkKeys().filter(k=>k.startsWith('n-')).map(k=>`<button class="inkc" data-ink="${esc(k.slice(2))}"><b>${esc(ctxName(k.slice(2)))}</b><img src="${inkGet(k)}" alt="ملاحظة بخط اليد"></button>`).join('')}</div></section>`:''}
   ${sk.length?`<section class="panel grid" style="gap:10px"><div class="sec-title"><h2>على السلايدات</h2><span class="chip n num">${ar(sk.length)}</span></div>${sk.map(k=>{const j=k.lastIndexOf('-'),id=k.slice(0,j),i=+k.slice(j+1),L=lecOf(id);return `<div class="nitem"><div class="row" style="justify-content:space-between"><b>${esc(L.n)}</b><button class="go" data-sl="${k}">سلايدة ${ar(i+1)} ←</button></div><p style="white-space:pre-wrap">${esc(S.notes[k])}</p></div>`}).join('')}</section>`:''}
   ${qk.length?`<section class="panel grid" style="gap:10px"><div class="sec-title"><h2>على الأسئلة</h2><span class="chip n num">${ar(qk.length)}</span></div>${qk.map(k=>{const n=S.qn[k];return `<div class="nitem"><span class="chip ${TM[n.t]?TM[n.t].s:'n'}" style="justify-self:start">${esc(ctxName(n.t))}</span><p style="font-weight:600">${fm(n.q)}</p><p style="white-space:pre-wrap">${esc(n.n)}</p></div>`}).join('')}</section>`:''}
   ${!tk.length&&!sk.length&&!qk.length?'<div class="panel empty"><p>ما فيه ملاحظات للحين. اضغطي 📝 في أي صفحة، أو اكتبي ملاحظة بعد ما تجاوبين أي سؤال.</p></div>':''}</div>`;
   V.querySelectorAll('[data-tn]').forEach(ta=>{let tm=null;ta.oninput=()=>{const k=ta.dataset.tn;if(ta.value.trim())S.tn[k]=ta.value;else delete S.tn[k];clearTimeout(tm);tm=setTimeout(persist,500)}});
+  V.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>openNotes(b.dataset.ink));
   V.querySelector('#nadd').onchange=e=>{if(e.target.value)openNotes(e.target.value)};
   V.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   V.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const k=b.dataset.sl,j=k.lastIndexOf('-');openSlide(k.slice(0,j),+k.slice(j+1))});
@@ -1465,7 +1499,7 @@ function drawMock(){stopTimer();const sc=simSec(),x=QS[M.ids[M.i]],ord=M.orders[
   <div class="qcard"><div class="row" style="justify-content:space-between"><span class="chip ${x.s}">${SN(x.s)}${sc?'':'، '+TM[x.t].n}</span><button class="chip ${M.fl[M.i]?'hi':'n'}" id="fg">🚩 ${M.fl[M.i]?'معلّم للرجوع':'علّمي للرجوع'}</button></div><p class="qtext">${fm(x.q)}</p>${qimg(x)}
   <div class="opts">${ord.map((oi,k)=>`<button class="opt ${M.a[M.i]===k?'sel':''}" data-k="${k}"><span class="bub">${KEYS[k]}</span><span>${fm(x.o[oi])}</span></button>`).join('')}</div></div>
   <div class="row" style="justify-content:space-between"><div class="row"><button class="btn ghost" id="pv" ${M.i===lo?'disabled':''}>→ السابق</button><button class="btn ghost" id="nx" ${M.i===hi?'disabled':''}>التالي ←</button></div><button class="btn" id="sub">${last?'إنهاء الاختبار':'إنهاء القسم'}</button></div>
-  <div id="confirm"></div></div>`;
+  <div id="confirm"></div>${scratchHTML()}</div>`;bindScratch();
   const el=V.querySelector('#tm');const tick=()=>{const s=Math.max(0,Math.round((M.end-Date.now())/1000));el.textContent='⏱ '+ar(Math.floor(s/60))+':'+ar(String(s%60).padStart(2,'0'));el.classList.toggle('late',s<(sc?120:300));if(s<=0){stopTimer();sc?simNext():finishMock()}};tick();timer=setInterval(tick,500);
   V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.a[M.i]=+b.dataset.k;b.classList.add('sel');setTimeout(()=>{if(M.i<hi)M.i++;drawMock()},220)});
   V.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{M.i=+b.dataset.j;drawMock()});
