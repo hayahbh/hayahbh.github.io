@@ -795,6 +795,9 @@ Object.entries(MORE2).forEach(([k,v])=>EXTRA[k]=(EXTRA[k]||[]).concat(v));
 TEX.q8=['عنوان "المبيعات بالألف ريال": العمود 30 يعني 30000 ريال','الفرق بين عمود 45 وعمود 20 = 25','من 40 إلى 60: `20 ÷ 40 = 50%`','30% من 500 = 150، وزاويته `30 × 3.6 = 108°`','80، 84، 76، 88: خذي 80، الفروق `0 +4 −4 +8 = 8`، فالمتوسط `80 + 2 = 82`'];
 EXPL.q8=['أسئلة البيانات تطيّح بالوحدة: الرسم ممكن يكون بالآلاف أو بالنسب. إذا فاتتك الوحدة، كل حسابك يطلع غلط حتى لو الطريقة صحيحة.','الرسم يعطيك أرقام كثيرة عشان يشتتك. حددي الأعمدة اللي يسأل عنها السؤال بس، وتجاهلي الباقي.','نفس قاعدة النسبة المئوية: التغير ينقاس من نقطة البداية. والخيارات الغلط مبنية على القسمة على العمود الثاني.','الدائرة كاملة 100% وتساوي 360°. فكل 1% يساوي 3.6°. وعدد القطاع جزء من الكل بنفس نسبته.','بدل ما تجمعين أرقام كبيرة، اختاري رقم قريب منها وشوفي كم تزيد أو تنقص عنه. مجموع الفروق ÷ العدد يعدّل الرقم اللي اخترتيه.'];
 Object.assign(VID,{q2:'o4KQbYoyeBI',q5:'zfeCN7zYjBU',q8:'list:PLFFWg7B5q_ZDZPqAfh34EGcZJe6gCAwd7'});
+/* شرح أحمد حجازي (اختصارات القدرات): سعودي ومختصر ويحل أسئلة. والشرح السابق صار "شرح ثاني" */
+const HJ={v1:'PLU5kcfFTOQ',v2:'n2MlmC0ucBM',v3:'2zgMR0SizbA',v5:'blIjBqG4HvI',q1:'QrV5xzsdOOQ',q3:'ZKYuetnMPHQ',q4:'u67uYrKKKWc',q6:'PSRaQbEzVb4'};
+const VALT={};Object.entries(HJ).forEach(([k,v])=>{VALT[k]=VID[k];VID[k]=v});
 
 T.forEach(t=>{if(EXTRA[t.id])t.q.push(...EXTRA[t.id]);t.te=TEX[t.id]||[]});
 const TM={};T.forEach(t=>TM[t.id]=t);
@@ -1368,18 +1371,19 @@ function estScore(){const sm=S.mocks.filter(m=>m.secs).slice(-2);if(sm.length)re
   const ps=SORD.map(s=>secStat(s).p).filter(p=>p!=null);if(ps.length<2)return null;return{v:Math.round(ps.reduce((a,b)=>a+b,0)/ps.length),from:'دقة إجاباتك في '+ps.length+' من 5 أقسام'}}
 
 /* ===================== فيديو الدرس ===================== */
-function vidKey(tid){return S.vids[tid]||VID[tid]||null}
+function vidKey(tid){return S.vids[tid]||((S.valt||{})[tid]&&VALT[tid]?VALT[tid]:VID[tid])||null}
 function vidSrc(u){return u.startsWith('list:')?'https://www.youtube-nocookie.com/embed/videoseries?list='+u.slice(5)+'&rel=0&playsinline=1':'https://www.youtube-nocookie.com/embed/'+u+'?rel=0&playsinline=1'}
 function vidWatch(u){return u.startsWith('list:')?'https://www.youtube.com/playlist?list='+u.slice(5):'https://www.youtube.com/watch?v='+u}
 function vidHTML(tid){if(!TM[tid])return'';const u=vidKey(tid),own=!!S.vids[tid];
-  return `<section class="panel grid vid" style="gap:10px" data-vt="${tid}"><div class="sec-title"><h3>🎬 فيديو الدرس</h3><span class="row" style="gap:6px">${own&&VID[tid]?'<button class="go" data-vr>رجّعي المقترح</button>':''}<button class="go" data-ve>غيّري الفيديو</button></span></div>
+  return `<section class="panel grid vid" style="gap:10px" data-vt="${tid}"><div class="sec-title"><h3>🎬 فيديو الدرس</h3><span class="row" style="gap:6px">${!own&&VALT[tid]?`<button class="go" data-va>${(S.valt||{})[tid]?'رجّعي الشرح الأول':'جرّبي شرح ثاني'}</button>`:''}${own&&VID[tid]?'<button class="go" data-vr>رجّعي المقترح</button>':''}<button class="go" data-ve>غيّري الفيديو</button></span></div>
   ${u&&EMBED?`<div class="yt"><iframe src="${vidSrc(u)}" title="فيديو ${esc(TM[tid].n)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`:''}
   ${u?`<p class="muted" style="font-size:12.5px">${own?'فيديو اخترتيه أنتِ.':'فيديو مقترح من يوتيوب'+(u.startsWith('list:')?'، وهو قائمة تشغيل تقدرين تتنقلين بين حلقاتها':'')+'. إذا ما اشتغل أو ما عجبك، غيّريه.'} <a href="${vidWatch(u)}" target="_blank" rel="noopener">افتحيه في يوتيوب ↗</a></p>`:''}
   <div class="row vedit" ${u?'hidden':''}><input class="vin" type="url" inputmode="url" placeholder="الصقي رابط فيديو أو قائمة تشغيل من يوتيوب"><button class="btn" data-vs>احفظي</button><a class="btn ghost" href="${ytUrl(tid)}" target="_blank" rel="noopener">دوري في يوتيوب ↗</a></div></section>`}
 function bindVid(){const p=V.querySelector('.vid');if(!p)return;const tid=p.dataset.vt,re=()=>{p.outerHTML=vidHTML(tid);bindVid()};
   const sv=p.querySelector('[data-vs]');if(sv)sv.onclick=()=>{const v=p.querySelector('.vin').value,l=String(v).match(/[?&]list=([\w-]+)/),id=ytId(v);if(!id&&!l){toast('هذا مو رابط يوتيوب');return}S.vids[tid]=id||('list:'+l[1]);persist();re();toast('انحفظ الفيديو ✓')};
   const e=p.querySelector('[data-ve]');if(e)e.onclick=()=>{const b=p.querySelector('.vedit');b.hidden=!b.hidden;if(!b.hidden)b.querySelector('input').focus()};
-  const r=p.querySelector('[data-vr]');if(r)r.onclick=()=>{delete S.vids[tid];persist();re()}}
+  const r=p.querySelector('[data-vr]');if(r)r.onclick=()=>{delete S.vids[tid];persist();re()};
+  const va=p.querySelector('[data-va]');if(va)va.onclick=()=>{S.valt=S.valt||{};if(S.valt[tid])delete S.valt[tid];else S.valt[tid]=1;persist();re()}}
 
 /* ===================== الملاحظات ===================== */
 function noteCtx(){const h=location.hash;
