@@ -116,6 +116,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);bord
 .scratch{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px} .scratch summary{cursor:pointer;font-weight:600;color:var(--muted)} .scratch .ptools{margin-top:10px}
 .inks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .inkc{background:var(--paper);border:0;border-radius:14px;padding:10px;display:grid;gap:6px;text-align:start} .inkc img{width:100%;aspect-ratio:3/2;object-fit:contain;background:var(--surface);border-radius:10px}
+.shortbox{width:min(440px,100%)} .ytv{position:relative;aspect-ratio:9/16;max-height:68vh;margin:0 auto;width:min(100%,calc(68vh*9/16));border-radius:18px;overflow:hidden;background:#000} .ytv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* bubble = the core motif */
 .bub{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:inline-grid;place-items:center;font-size:11px;font-weight:700;transition:background .35s var(--ease),border-color .35s,transform .35s var(--ease)}
 .bub.f{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -926,6 +927,7 @@ function vHome(){
   <section class="panel focus"><div><div class="clock" id="fclock">${fmtClock(F.left)}</div><div class="mode" id="fmode">${F.mode==='focus'?'جلسة تركيز، بدون جوال':'راحة'}</div></div>
     <div class="fx grid" style="gap:8px"><div class="row" style="gap:6px">${FL.map((x,i)=>`<button class="chip ${(S.fl??0)===i?'hi':'n'}" data-fl="${i}">${x[0]} + ${x[1]}</button>`).join('')}</div><span class="muted" style="font-size:13.5px">اختاري طول الجلسة اللي يناسبك. كل جلسة كاملة تعطيك 15 نقطة. خلصتي <b class="num">${ar(S.focus)}</b> جلسات.</span></div>
     <button class="btn" id="fbtn">${F.run?'إيقاف مؤقت':'ابدئي الجلسة'}</button></section>
+  <section class="panel row" style="justify-content:space-between"><div><h3>🎬 طفشتي؟</h3><p class="muted" style="font-size:13.5px">شوفي فيديو قصير أقل من دقيقة عن حيلة، وارجعي.</p></div><button class="btn hi" id="shbtn">شغّلي فيديو قصير</button></section>
   <section class="grid g4">
     ${[['الخطة',pct(pp.d,pp.n),'%',`${ar(pp.d)} من ${ar(pp.n)} مهمة`],['الأسئلة المحلولة',S.solved,'','كل الكويزات والمحاكي'],['الدقة',S.solved?acc:null,'%','الهدف 85% أو أكثر'],['آخر محاكي',last?last.sc:null,'%',last?(last.secs?'أضعف قسم: '+SN(Object.entries(last.secs).sort((a,b)=>a[1]-b[1])[0][0]):`كمي ${ar(last.q)}%، لفظي ${ar(last.v)}%`):'ما سويتي محاكاة للحين']].map((x,i)=>`<div class="stat"><span>${x[0]}</span><b class="cu" data-v="${x[1]??''}" data-s="${x[2]}">${x[1]==null?'—':ar(x[1])+x[2]}</b><span>${x[3]}</span></div>`).join('')}
   </section>
@@ -938,7 +940,7 @@ function vHome(){
   V.querySelector('#td').onchange=e=>{S.testDate=e.target.value;persist();vHome()};
   V.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   const c=V.querySelector('#cta');if(c)c.onclick=()=>nt?(nt.go?go(nt.go):go('plan')):go('weak');
-  V.querySelector('#fbtn').onclick=focusToggle;
+  V.querySelector('#fbtn').onclick=focusToggle;V.querySelector('#shbtn').onclick=()=>openShort();
   V.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{S.fl=+b.dataset.fl;persist();if(!F.run){F.mode='focus';F.left=fl()[0]*60}vHome()});
   animRings();countUp(V.querySelector('#dl'),L??0);if(L===null)V.querySelector('#dl').textContent='؟';
   V.querySelectorAll('.cu').forEach(e=>{if(e.dataset.v!=='')countUp(e,+e.dataset.v,e.dataset.s)});
@@ -971,10 +973,11 @@ function vLesson(t){const b=S.best[t.id];
   <h1>${t.n}</h1>
   <div class="row"><button class="btn hi" id="lec">📖 افتحي السلايدات${S.watched[t.id]?' ✓':''}</button><button class="btn" id="qz">ابدئي الكويز</button><button class="btn ghost" id="cd">الكاردز</button><a class="btn ghost" href="${ytUrl(t.id)}" target="_blank" rel="noopener">فيديوهات إضافية في يوتيوب ↗</a></div>
   ${vidHTML(t.id)}
+  ${shortsRow(t.id)}
   <section class="panel"><h2 style="margin-bottom:6px">الحيل</h2>${t.tr.map((x,i)=>`<div class="trick"><span class="bub ${t.s} f" style="width:28px;height:28px;font-size:12px">${ar(i+1)}</span><div class="grid" style="gap:4px;min-width:0"><p>${fm(x)}</p>${t.te[i]?`<p class="tex">✏️ ${fm(t.te[i])}</p>`:''}</div></div>`).join('')}</section>
   <section class="example"><h3>✏️ مثال محلول</h3><p style="margin-top:6px;font-weight:600">${fm(t.ex[0])}</p><p style="margin-top:6px">${fm(t.ex[1])}</p></section></div>`;
   V.querySelector('#back').onclick=()=>{sub=null;vLearn()};
-  bindVid();V.querySelector('#lec').onclick=()=>go('lecture:'+t.id);
+  bindVid();V.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>openShort(+b.dataset.sh));V.querySelector('#lec').onclick=()=>go('lecture:'+t.id);
   V.querySelector('#qz').onclick=()=>go('quiz:'+t.id);
   V.querySelector('#cd').onclick=()=>go('cards:'+t.id);
 }
@@ -1510,6 +1513,21 @@ function drawMock(){stopTimer();const sc=simSec(),x=QS[M.ids[M.i]],ord=M.orders[
     V.querySelector('#confirm').innerHTML=`<div class="panel row" style="justify-content:space-between"><span>${left?`باقي ${ar(left)} أسئلة بدون إجابة. `:''}${fl?`وعندك ${ar(fl)} معلّمة للرجوع. `:''}${last?'متأكدة تنهين؟':'إذا انتقلتي للقسم الجاي ما تقدرين ترجعين لهذا القسم، مثل قياس.'}</span><span class="row"><button class="btn ghost" id="no">رجوع</button><button class="btn" id="yes">${last?'نعم، أنهي':'انتقلي للقسم الجاي'}</button></span></div>`;
     V.querySelector('#yes').onclick=()=>{stopTimer();sc?simNext():finishMock()};V.querySelector('#no').onclick=()=>V.querySelector('#confirm').innerHTML=''};
 }
+
+/* ===================== فيديوهات قصيرة للفاصل ===================== */
+const SHORTS=[
+ {id:'pJhujly71n4',t:'v1',n:'فكرة سؤال التناظر اللفظي'},{id:'lBr1drDpEyA',t:'v1',n:'التناظر بسرعة وبدقة'},{id:'HC4hI52KwaA',t:'v1',n:'التناظر في ثواني'},{id:'A2KE6vfY2WE',t:'v1',n:'أصوات الحيوانات في التناظر'},
+ {id:'I9QcXTBbZb8',t:'q1',n:'النسبة المئوية'},{id:'9cI8zHVIxy8',t:'q1',n:'كم ثلث في 8/12؟'},{id:'NDmnYwUvw9U',t:'q7',n:'السعر الأصلي قبل الخصم'},
+ {id:'4HvItQHjl5I',t:'q',n:'سؤال كمي في 10 ثواني'},{id:'xXmylndGIuc',t:'q',n:'سؤال كمي يغلط فيه كثير'},{id:'ewtc4AlZA80',t:'g',n:'أسهل طرق الحل'}];
+function openShort(i){closeNotes();if(i==null)i=Math.floor(Math.random()*SHORTS.length);const s=SHORTS[i];
+  const d=document.createElement('div');d.className='ndraw';d.id='ndraw';
+  d.innerHTML=`<div class="ndraw-in shortbox" role="dialog" aria-label="فيديو قصير"><div class="sec-title"><div><span class="muted" style="font-size:12.5px">فاصل قصير ${s.t&&TM[s.t]?'· '+esc(TM[s.t].n):''}</span><h3>${esc(s.n)}</h3></div><button class="go" id="nclose">سكّري ✕</button></div>
+  ${EMBED?`<div class="ytv"><iframe src="https://www.youtube-nocookie.com/embed/${s.id}?rel=0&playsinline=1&autoplay=1" title="${esc(s.n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:''}
+  <div class="row" style="justify-content:space-between"><a class="muted" style="font-size:13px" href="https://www.youtube.com/shorts/${s.id}" target="_blank" rel="noopener">افتحيه في يوتيوب ↗</a><button class="btn hi" id="snext">فيديو ثاني ←</button></div></div>`;
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+  d.querySelector('#nclose').onclick=closeNotes;d.onclick=e=>{if(e.target===d)closeNotes()};d.querySelector('#snext').onclick=()=>openShort((i+1)%SHORTS.length)}
+function shortsRow(tid){const L=SHORTS.map((s,i)=>({s,i})).filter(x=>x.s.t===tid||(TM[tid]&&x.s.t===TM[tid].s));if(!L.length)return'';
+  return `<section class="panel grid" style="gap:10px"><div class="sec-title"><h3>⚡ فيديوهات قصيرة</h3><span class="muted" style="font-size:12.5px">أقل من دقيقة</span></div><div class="row" style="gap:6px">${L.map(x=>`<button class="chip ${TM[tid].s}" data-sh="${x.i}">▶ ${esc(x.s.n)}</button>`).join('')}</div></section>`}
 
 function renderNB(){let b=document.getElementById('nbtn');if(!b){b=document.createElement('button');b.id='nbtn';b.setAttribute('aria-label','ملاحظاتي');b.onclick=()=>openNotes();document.body.appendChild(b)}const n=noteCount();b.innerHTML='📝'+(n?`<span class="nc num">${n}</span>`:'')}
 /* ===================== تشغيل ===================== */
