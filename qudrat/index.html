@@ -802,14 +802,13 @@ const QS={};T.forEach(t=>t.q.forEach((x,i)=>{QS[t.id+'-'+i]={id:t.id+'-'+i,t:t.i
 /* خطة الـ14 يوم */
 const PLAN=[
  {d:1,g:'التشخيص',k:[['احجزي موعد الاختبار في بوابة قياس'],['حلّي النموذج التجريبي من موقع قياس كامل وبوقت'],['محاكاة مصغّرة للأقسام الخمسة','simmini'],['شوفي صفحة تقدّمي واكتبي أضعف 3 مواضيع','progress']]},
- {d:2,g:'الكسور والتناظر',t:['q1','v1']},{d:3,g:'التناسب وإكمال الجمل',t:['q2','v2']},
- {d:4,g:'الجبر والخطأ السياقي',t:['q3','v3']},{d:5,g:'الهندسة والاستيعاب',t:['q4','v4']},
- {d:6,g:'الإحصاء والارتباط',t:['q5','v5']},{d:7,g:'المقارنات والمسائل',t:['q6','q7']},
- {d:8,g:'التفكير الناقد والمنطق',t:['c1','l1']},
- {d:9,g:'الأشكال والبيانات وأول محاكاة',t:['h1','q8'],k:[['محاكاة قياس كاملة','sim'],['حللي كل غلطة في دفتر الأخطاء','notebook']]},
- {d:10,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['حلّي أخطائي من الدفتر','fix'],['تجميعتين كاملتين من قسم التجميعات','taj'],['أعيدي كويز أي موضوع تحت 70%','learn']]},
- {d:11,g:'ثاني محاكاة',k:[['محاكاة قياس كاملة','sim'],['حللي الأخطاء','notebook'],['كاردز المواضيع الضعيفة','cards']]},
- {d:12,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['4 تجميعات كمي (100 سؤال)','tajq'],['حلّي أخطائي من الدفتر','fix'],['أعيدي سلايدات أضعف موضوعين','progress']]},
+ {d:2,g:'التناظر وإكمال الجمل',t:['v1','v2']},{d:3,g:'الخطأ السياقي والارتباط',t:['v3','v5']},
+ {d:4,g:'الاستيعاب والتفكير الناقد',t:['v4','c1']},{d:5,g:'المنطق والأشكال',t:['l1','h1']},
+ {d:6,g:'الكسور والتناسب',t:['q1','q2']},{d:7,g:'الجبر والمقارنات',t:['q3','q6']},
+ {d:8,g:'الهندسة والإحصاء',t:['q4','q5']},{d:9,g:'المسائل وتحليل البيانات',t:['q7','q8']},
+ {d:10,g:'أول محاكاة',k:[['محاكاة قياس كاملة','sim'],['حللي كل غلطة في دفتر الأخطاء','notebook'],['أعيدي كويز أي موضوع تحت 70%','progress']]},
+ {d:11,g:'تجميعات وسرعة',k:[['كويز مخلوط من أضعف مواضيعك','weak'],['حلّي أخطائي من الدفتر','fix'],['تجميعتين كاملتين من قسم التجميعات','taj'],['4 تجميعات كمي (100 سؤال)','tajq']]},
+ {d:12,g:'ثاني محاكاة',k:[['محاكاة قياس كاملة','sim'],['حللي الأخطاء','notebook'],['كاردز المواضيع الضعيفة','cards']]},
  {d:13,g:'آخر محاكاة',k:[['محاكاة قياس كاملة أخيرة','sim'],['راجعي دفتر الأخطاء وملاحظاتك','notebook'],['كل الكاردز','cards']]},
  {d:14,g:'يوم خفيف',k:[['ساعتين بس: الكاردز وملاحظاتي','notes'],['جهزي الهوية وتأكدي من مكان الاختبار'],['نامي بدري. النوم يثبت المذاكرة']]}
 ];
@@ -899,9 +898,10 @@ function route(){stopTimer();closeNotes();renderNav();const h=(location.hash||'#
 window.addEventListener('hashchange',()=>{if(location.hash!=='#quiz')Q=null;if(!['#learn','#cards'].includes(location.hash))sub=null;route()});
 
 /* ===================== مؤقت التركيز ===================== */
-const F={mode:'focus',left:50*60,run:false,iv:null};
+const FL=[[25,5],[35,7],[50,10]];const fl=()=>FL[S.fl??0]||FL[0];
+const F={mode:'focus',left:25*60,run:false,iv:null};
 function fmtClock(s){return ar(Math.floor(s/60))+':'+ar(String(s%60).padStart(2,'0'))}
-function focusTick(){F.left--;if(F.left<=0){if(F.mode==='focus'){S.focus++;addXP(15,'جلسة تركيز');persist();F.mode='break';F.left=10*60;toast('خلصت الجلسة. خذي 10 دقائق راحة',true)}else{F.mode='focus';F.left=50*60;toast('رجعنا. جلسة 50 دقيقة')}}
+function focusTick(){F.left--;if(F.left<=0){if(F.mode==='focus'){S.focus++;addXP(15,'جلسة تركيز');persist();F.mode='break';F.left=fl()[1]*60;toast('خلصت الجلسة. خذي '+fl()[1]+' دقائق راحة',true)}else{F.mode='focus';F.left=fl()[0]*60;toast('رجعنا. جلسة '+fl()[0]+' دقيقة')}}
   const c=document.getElementById('fclock'),m=document.getElementById('fmode');if(c)c.textContent=fmtClock(F.left);if(m)m.textContent=F.mode==='focus'?'جلسة تركيز، بدون جوال':'راحة';}
 function focusToggle(){F.run=!F.run;clearInterval(F.iv);if(F.run)F.iv=setInterval(focusTick,1000);const b=document.getElementById('fbtn');if(b)b.textContent=F.run?'إيقاف مؤقت':'ابدئي الجلسة'}
 
@@ -924,7 +924,7 @@ function vHome(){
       ${nt&&nt.go&&nt.go.startsWith('yt:')?`<a class="btn hi" href="${ytUrl(nt.go.slice(3))}" target="_blank" rel="noopener" id="ctaY">ابدئي ↗</a>`:`<button class="btn hi" id="cta">ابدئي الحين</button>`}</div>
   </section>
   <section class="panel focus"><div><div class="clock" id="fclock">${fmtClock(F.left)}</div><div class="mode" id="fmode">${F.mode==='focus'?'جلسة تركيز، بدون جوال':'راحة'}</div></div>
-    <div class="fx muted" style="font-size:13.5px">50 دقيقة مذاكرة و10 راحة، مثل قانون الخطة. كل جلسة كاملة تعطيك 15 نقطة. خلصتي <b class="num">${ar(S.focus)}</b> جلسات.</div>
+    <div class="fx grid" style="gap:8px"><div class="row" style="gap:6px">${FL.map((x,i)=>`<button class="chip ${(S.fl??0)===i?'hi':'n'}" data-fl="${i}">${x[0]} + ${x[1]}</button>`).join('')}</div><span class="muted" style="font-size:13.5px">اختاري طول الجلسة اللي يناسبك. كل جلسة كاملة تعطيك 15 نقطة. خلصتي <b class="num">${ar(S.focus)}</b> جلسات.</span></div>
     <button class="btn" id="fbtn">${F.run?'إيقاف مؤقت':'ابدئي الجلسة'}</button></section>
   <section class="grid g4">
     ${[['الخطة',pct(pp.d,pp.n),'%',`${ar(pp.d)} من ${ar(pp.n)} مهمة`],['الأسئلة المحلولة',S.solved,'','كل الكويزات والمحاكي'],['الدقة',S.solved?acc:null,'%','الهدف 85% أو أكثر'],['آخر محاكي',last?last.sc:null,'%',last?(last.secs?'أضعف قسم: '+SN(Object.entries(last.secs).sort((a,b)=>a[1]-b[1])[0][0]):`كمي ${ar(last.q)}%، لفظي ${ar(last.v)}%`):'ما سويتي محاكاة للحين']].map((x,i)=>`<div class="stat"><span>${x[0]}</span><b class="cu" data-v="${x[1]??''}" data-s="${x[2]}">${x[1]==null?'—':ar(x[1])+x[2]}</b><span>${x[3]}</span></div>`).join('')}
@@ -939,6 +939,7 @@ function vHome(){
   V.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   const c=V.querySelector('#cta');if(c)c.onclick=()=>nt?(nt.go?go(nt.go):go('plan')):go('weak');
   V.querySelector('#fbtn').onclick=focusToggle;
+  V.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{S.fl=+b.dataset.fl;persist();if(!F.run){F.mode='focus';F.left=fl()[0]*60}vHome()});
   animRings();countUp(V.querySelector('#dl'),L??0);if(L===null)V.querySelector('#dl').textContent='؟';
   V.querySelectorAll('.cu').forEach(e=>{if(e.dataset.v!=='')countUp(e,+e.dataset.v,e.dataset.s)});
   stagger('#hb .bub');
@@ -947,8 +948,8 @@ function vHome(){
 /* ===================== الخطة ===================== */
 function vPlan(){const cd=currentDay(),pp=planProgress();
   V.innerHTML=`<div class="grid enter" style="gap:16px">
-  <div class="sec-title"><div><h1>خطة 14 يوم</h1><p class="muted">الطريقة: محاضرة الحيلة، بعده كويز، بعده مراجعة الأخطاء. خمس إلى ست ساعات يوميًا.</p></div><span class="chip hi num">${ar(pct(pp.d,pp.n))}% منجز</span></div>
-  <div class="panel" style="padding:14px 18px;background:var(--hi-soft);border-color:transparent"><b>قوانين الخطة:</b> بدون جوال، و50 دقيقة مذاكرة مقابل 10 راحة، وكل الحل بدون آلة حاسبة. إذا جبتي أقل من 70% في كويز موضوع، تعيدين الفيديو والكويز بكرة قبل ما تنتقلين. كل مهمة تخلصينها تعطيك 5 نقاط.</div>
+  <div class="sec-title"><div><h1>خطة 14 يوم</h1><p class="muted">الطريقة: نبدأ بالسهل (اللفظي) عشان تبنين ثقة، بعدها الكمي. وكل موضوع: السلايدات، بعدها كويز، بعدها الأخطاء.</p></div><span class="chip hi num">${ar(pct(pp.d,pp.n))}% منجز</span></div>
+  <div class="panel" style="padding:14px 18px;background:var(--hi-soft);border-color:transparent"><b>قوانين الخطة:</b> بدون جوال، وجلسات قصيرة (25 دقيقة و5 راحة، أو الطول اللي تختارينه)، وكل الحل بدون آلة حاسبة. إذا جبتي أقل من 70% في كويز موضوع، تعيدين الفيديو والكويز بكرة قبل ما تنتقلين. كل مهمة تخلصينها تعطيك 5 نقاط.</div>
   <div class="days">${PLAN.map(p=>{const ks=dayTasks(p),dn=ks.filter(taskDone).length,all=dn===ks.length;return `<section class="day ${p.d===cd?'now':''}" id="day${p.d}">
     <div class="dn"><span class="bub ${all?'f':''}">${ar(p.d)}</span><small class="num">${ar(dn)}/${ar(ks.length)}</small></div>
     <div style="min-width:0"><h3>${p.g}</h3>${p.t?`<div class="row" style="margin-top:4px">${p.t.map(t=>`<span class="chip ${TM[t].s}">${TM[t].n}${S.best[t]!=null?'، '+ar(S.best[t])+'%':''}</span>`).join('')}</div>`:''}
@@ -1252,7 +1253,7 @@ const IMP=sshuf(ALLQ,7).slice(0,30);
 const EXAMS=[40,30,30,30].map((k,i)=>{const r=sshuf(ALLQ,101+i*13);return{id:'e'+(i+1),n:'الاختبار التجريبي '+ar(i+1),ids:SORD.flatMap(z=>r.filter(id=>QS[id].s===z).slice(0,k/5))}});
 const LX={
  about:{n:'عن اختبار القدرات للجامعيين',f:[['الاختبار','خمسة أقسام: لفظي، وكمي، وتفكير ناقد، ومنطق، وأشكال. كل قسم 24 سؤال تقريبًا وله 25 دقيقة، والمجموع 120 سؤال.'],['الرقمي','في الاختبار الرقمي لكل قسم وقته، وإذا انتقلتي للقسم الجاي ما تقدرين ترجعين للي قبله. تأكدي من التفاصيل في موقع قياس قبل الاختبار.'],['الأسئلة','كلها اختيار من متعدد بأربع خيارات.'],['بدون آلة حاسبة','كل الحساب ذهني أو على المسودة، فالحيل هي اللي توفر وقتك.'],['الهدف','جامعة الملك سعود تطلب 70 أو أكثر لماجستير العلوم السياسية. وهدفنا 90 عشان تكونين مرتاحة.'],['السر','الاختبار يقيس السرعة أكثر من الصعوبة. الحيلة تخليك تحلين السؤال في أقل من دقيقة.'],['يوم الاختبار','الهوية الأصلية، وتعالي قبل الموعد بنص ساعة، ونامي زين الليلة اللي قبل.']]},
- plan:{n:'خطة المذاكرة',f:[['الطريقة','محاضرة الحيلة، بعدها كويز، بعدها مراجعة الأخطاء. ونفس الشي لكل موضوع.'],['القاعدة الأولى','أقل من 70% في كويز؟ أعيدي المحاضرة والكويز بكرة قبل ما تنتقلين.'],['القاعدة الثانية','التكرار أبو التعلّم: كرري الاختبارات التجريبية لين تجيبين فوق 90% مرتين.'],['القاعدة الثالثة','دفتر الأخطاء كل ليلة. كل سؤال غلطتي فيه لازم تجاوبينه صح مرتين.'],['اليوم','خمس إلى ست ساعات، جلسات 50 دقيقة و10 راحة، وبدون جوال.']]},
+ plan:{n:'خطة المذاكرة',f:[['الطريقة','محاضرة الحيلة، بعدها كويز، بعدها مراجعة الأخطاء. ونفس الشي لكل موضوع.'],['القاعدة الأولى','أقل من 70% في كويز؟ أعيدي المحاضرة والكويز بكرة قبل ما تنتقلين.'],['القاعدة الثانية','التكرار أبو التعلّم: كرري الاختبارات التجريبية لين تجيبين فوق 90% مرتين.'],['القاعدة الثالثة','دفتر الأخطاء كل ليلة. كل سؤال غلطتي فيه لازم تجاوبينه صح مرتين.'],['اليوم','جلسات قصيرة: 25 دقيقة مذاكرة و5 راحة، وبعد كل 4 جلسات راحة أطول. وبدون جوال.']]},
  traps:{n:'المفاهيم اللي تتلخبط',f:[['فخ النسبة','نسبة التغير تنقسم على القيمة الأصلية، مو الجديدة. من 80 إلى 100 زيادة 25% مو 20%.'],['فخ الزيادة والنقص','زيادة 10% بعدها نقص 10% ما ترجعك لنفس الرقم. تنقصين 1%.'],['فخ متوسط السرعة','لا تجمعين السرعتين وتقسمين على 2. المسافة الكلية على الزمن الكلي.'],['فخ الوسيط','رتّبي الأرقام أول شي. الوسيط مو الرقم اللي بالنص في السؤال.'],['فخ المقارنات','إذا فيه متغير جربي كسر وعدد سالب. وإذا ما فيه متغير، الجواب ما يكون أبدًا "المعطيات غير كافية".'],['فخ الجذور','`√16 + √9` ما تساوي `√25`. الجذور ما تنجمع.'],['فخ التناظر','الترتيب مهم: "طبيب : مستشفى" غير "مستشفى : طبيب".'],['فخ الاستيعاب','الجواب من النص، مو من معلوماتك. والخيارات اللي فيها "دائمًا" و"كليًا" غالبًا غلط.']]},
  review:{n:'مراجعة سريعة: أهم حيلة في كل موضوع',f:null}};
 function lecOf(id){if(TM[id])return{id,n:TM[id].n,s:TM[id].s,frames:lecFrames(TM[id]),quiz:id};const x=LX[id];
@@ -1260,7 +1261,7 @@ function lecOf(id){if(TM[id])return{id,n:TM[id].n,s:TM[id].s,frames:lecFrames(TM
   return{id,n:x.n,s:'o',quiz:null,frames:[{k:'intro',h:'محاضرة',b:x.n},...fr,{k:'end',h:'خلصت المحاضرة',b:id==='plan'?'افتحي الخطة وابدئي اليوم الأول.':'كمّلي على المنهج.'}]}}
 const sep=a=>a.map(x=>'<bdi>'+x+'</bdi>').join('، ');
 function lecMin(id){return Math.max(1,Math.round(lecOf(id).frames.reduce((a,f)=>a+Math.max(4500,plain(f.h+f.b).length*80),0)/60000))}
-const SECTIONS=[['نظرة عامة على الدورة',['about','plan']],['القسم الكمي',T.filter(t=>t.s==='q').map(t=>t.id)],['القسم اللفظي',T.filter(t=>t.s==='v').map(t=>t.id)],['التفكير الناقد والمنطق',['c1','l1']],['الأشكال',['h1']],['مراجعة مهمة',['traps','review']]];
+const SECTIONS=[['نظرة عامة على الدورة',['about','plan']],['القسم اللفظي',T.filter(t=>t.s==='v').map(t=>t.id)],['التفكير الناقد والمنطق',['c1','l1']],['الأشكال',['h1']],['القسم الكمي',T.filter(t=>t.s==='q').map(t=>t.id)],['مراجعة مهمة',['traps','review']]];
 const ALLLEC=SECTIONS.flatMap(x=>x[1]);
 function certOK(){return ALLLEC.every(id=>S.watched[id])&&S.mocks.some(m=>m.sc>=90)}
 function vCurriculum(){const w=ALLLEC.filter(id=>S.watched[id]).length,mins=ALLLEC.reduce((a,i)=>a+lecMin(i),0),best90=S.mocks.some(m=>m.sc>=90);
