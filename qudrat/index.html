@@ -931,7 +931,7 @@ function vHome(){
   </section>
   <section class="grid" style="gap:12px">
     <div class="sec-title"><h2>ورقة مستواك</h2><span class="muted" style="font-size:13px">كل دائرة سؤال جاوبتيه صح في أفضل محاولة</span></div>
-    <div class="topics">${T.map(t=>{const b=S.best[t.id],f=b==null?0:Math.round(b/100*t.q.length);return `<button class="topic" data-go="lesson:${t.id}">
+    <div class="topics">${T.slice().sort((a,b)=>SORD.indexOf(a.s)-SORD.indexOf(b.s)).map(t=>{const b=S.best[t.id],f=b==null?0:Math.round(b/100*t.q.length);return `<button class="topic" data-go="lesson:${t.id}">
       <span class="row" style="justify-content:space-between;width:100%"><span class="chip ${t.s}">${SN(t.s)}</span>${b==null?'<span class="chip n">ما بدأتي</span>':`<span class="chip ${b>=85?'good':b>=70?'warn':'bad'} num">${ar(b)}%</span>`}</span>
       <span class="t">${t.n}</span><span class="bubs">${t.q.map((_,i)=>`<span class="bub ${t.s} ${i<f?'f':''}"></span>`).join('')}</span></button>`}).join('')}</div>
   </section></div>`;
